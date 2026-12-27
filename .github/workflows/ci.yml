@@ -55,6 +55,8 @@ jobs:
           pnpm lint
           pnpm exec biome format .
           pnpm -r test
+      - name: Recompute published metrics from the archived timing trace
+        run: node scripts/verify-benchmark.mjs
       - name: Exercise raw UDP, SQL, CSV, interlocks and qualification
         run: pnpm test:integration
 
