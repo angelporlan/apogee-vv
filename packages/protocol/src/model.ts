@@ -160,3 +160,125 @@ export interface SimulatorAck extends SimulatorStatus {
   ack: true
   sequence?: typeof DEMO_SEQUENCE
 }
+
+export const COMMANDS = [
+  'PRE_CHECK',
+  'PRESSURIZE',
+  'ARM',
+  'IGNITE',
+  'CUTOFF',
+  'SAFE',
+  'RESET',
+  'ABORT',
+  'COOLDOWN',
+] as const
+export type Command = (typeof COMMANDS)[number]
+export const NEXT_COMMAND: Record<State, Command> = {
+  IDLE: 'PRE_CHECK',
+  PRE_CHECK: 'PRESSURIZE',
+  PRESSURIZING: 'ARM',
+  ARMED: 'IGNITE',
+  IGNITION: 'CUTOFF',
+  COOLDOWN: 'SAFE',
+  SAFE: 'RESET',
+  ABORTED: 'COOLDOWN',
+}
+export type AbortReason =
+  | 'REDLINE_P_CHAMBER_OVERPRESSURE'
+  | 'REDLINE_T_NOZZLE_OVERTEMP'
+  | 'LOSS_OF_SIGNAL_WATCHDOG'
+  | 'OPERATOR_ABORT'
+  | 'CONTROL_LINK_FAILURE'
+  | 'ACQUISITION_FAILURE'
+  | 'DEMO_INTERLOCK'
+  | 'CORE_RESTART'
+  | 'CORE_SHUTDOWN'
+export interface Interlock {
+  key: string
+  label: string
+  ok: boolean
+}
+export interface Station extends Integrity {
+  state: State
+  run_id: string | null
+  last_run_id: string | null
+  udp_connected: boolean
+  rate: Rate
+  demo: boolean
+  interlocks: Interlock[]
+  faults: Fault[]
+  abort_reason: AbortReason | null
+  t0_offset_ms: number | null
+}
+export interface AuditEntry {
+  id: string
+  run_id: string | null
+  command_id: string
+  operator_id: string
+  command_type: string
+  payload: Record<string, unknown>
+  ack_status: 'SENT' | 'ACKED' | 'REJECTED' | 'TIMEOUT'
+  rejection_reason: string | null
+  issued_at: string
+  acked_at: string | null
+  latency_ms: number
+}
+export interface Asset {
+  id: string
+  serial_number: string
+  part_type: AssetType
+  revision: string
+  qualification_status: Qualification
+  metadata: Record<string, unknown>
+  created_at: string
+  total_runs: number
+  ignition_seconds: number
+}
+export interface Run extends Integrity {
+  id: string
+  name: string
+  uut_id: string
+  serial_number: string
+  bench_id: string
+  firmware_version: string
+  ingestion_source: 'LIVE_UDP' | 'OFFLINE_CSV'
+  source_filename: string | null
+  spec_id: string
+  spec_sha256: string
+  status: 'INGESTING' | 'RUNNING' | 'COMPLETED' | 'ABORTED'
+  t0_ignition_at: string | null
+  started_at: string
+  ended_at: string | null
+  duration_ms: number
+  t0_offset_ms: number | null
+  sample_rate_hz: number
+  abort_reason: string | null
+  overall_verdict: Verdict | null
+}
+export interface Annotation {
+  id: string
+  run_id: string
+  author_name: string
+  category: AnnotationType
+  channel: Channel | null
+  t_start_ms: number
+  t_end_ms: number | null
+  body: string
+  created_at: string
+}
+export interface QualificationReport {
+  id: string
+  run_id: string
+  uut_id: string
+  overall_verdict: Verdict
+  qualification_status: Qualification
+  spec_id: string
+  spec_sha256: string
+  spec_yaml: string
+  results: RequirementResult[]
+  generated_at: string
+}
+export interface SpecificationSummary {
+  spec_id: string
+  spec_sha256: string
+}
