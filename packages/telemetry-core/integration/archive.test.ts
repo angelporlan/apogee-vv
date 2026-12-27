@@ -59,6 +59,20 @@ it('preserves a 68.4 bar spike in a 1,200-bucket envelope and recovers exactly 8
   ])
 })
 
+it('keeps all 1,200 extrema and means identical across a non-aligned T-0 shift', async () => {
+  const path = `/api/runs/${run.id}/telemetry?channels=p_chamber,t_nozzle&buckets=1200`
+  const start = await get<TelemetryQuery>(`${path}&fromMs=0&toMs=300000`)
+  const aligned = await get<TelemetryQuery>(`${path}&align=t0&fromMs=-140114&toMs=159886`)
+  expect(aligned).toMatchObject({
+    mode: 'envelope',
+    sampleCount: 150000,
+    bucketMs: 250,
+    t0OffsetMs: 140114,
+  })
+  expect(aligned.timestampsMs).toEqual(start.timestampsMs.map((t) => t - 140114))
+  expect(aligned.series).toEqual(start.series)
+})
+
 it('uses signed T-0 windows, the exact switching boundary and actual replay state', async () => {
   const api = `/api/runs/${baseline.id}`
   const raw = await get<TelemetryQuery>(

@@ -75,10 +75,12 @@ export async function telemetry(db: Pool, run: Run, params: unknown): Promise<Te
   const aggregates = channels.flatMap((name) =>
     ['min', 'avg', 'max'].map((fn) => `${fn}(${name}) AS ${name}_${fn}`),
   )
+  // Group by timestamptz so only the output buckets pay for conversion to axis milliseconds.
+  const bucket = "time_bucket($5::int * interval '1 millisecond',time,$2::timestamptz)"
   const { rows } = await db.query<Point>(
-    `SELECT (extract(epoch FROM (time_bucket($5::int * interval '1 millisecond',time,$2::timestamptz)
-    - $4::timestamptz))*1000)::float8 AS t_ms,count(*)::int AS count,${aggregates.join(',')}
-    ${frameFilter} GROUP BY 1 ORDER BY 1`,
+    `SELECT (extract(epoch FROM (${bucket} - $4::timestamptz))*1000)::float8 AS t_ms,
+    count(*)::int AS count,${aggregates.join(',')}
+    ${frameFilter} GROUP BY ${bucket} ORDER BY ${bucket}`,
     [...args, bucketMs],
   )
   const series: Partial<Record<Channel, Envelope>> = {}
