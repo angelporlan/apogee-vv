@@ -1,9 +1,9 @@
 import { createSocket } from 'node:dgram'
 import { setTimeout as delay } from 'node:timers/promises'
 import { Bench, buildSimulator } from '@apogee/hil-simulator'
-import { VALVES, type State } from '@apogee/protocol'
+import { VALVES, type Fault, type State } from '@apogee/protocol'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { createRun, newCapture } from '../src/db.js'
+import { createRun, newCapture, transaction } from '../src/db.js'
 import { buildServer } from '../src/index.js'
 import { testDatabase } from './fixture.js'
 
@@ -25,6 +25,36 @@ async function until(check: () => boolean, timeout = 5000) {
   expect(check(), JSON.stringify(core.operations.status)).toBe(true)
 }
 const inState = (expected: State, timeout?: number) => until(() => state() === expected, timeout)
+
+async function waitForAck(id: string, command: string) {
+  await expect
+    .poll(
+      async () => {
+        const result = await fixture.db.query(
+          `SELECT 1 FROM command_audit_log
+           WHERE run_id=$1 AND command_type=$2 AND ack_status='ACKED'`,
+          [id, command],
+        )
+        return result.rowCount
+      },
+      { message: `Missing ${command} acknowledgement for ${id}`, timeout: 5000 },
+    )
+    .toBe(1)
+}
+
+async function injectFault(run_id: string, fault: Fault) {
+  const response = await post('/api/faults/inject', { run_id, fault })
+  expect(response.statusCode, response.body).toBe(200)
+  expect(response.json()).toMatchObject({ ack: true, faults: [fault] })
+}
+
+function withRunWritesBlocked(id: string, exercise: () => Promise<void>) {
+  return transaction(fixture.db, async (client) => {
+    // Hold updates on this run while allowing the key-share locks required by audit inserts.
+    await client.query('SELECT id FROM test_runs WHERE id=$1 FOR NO KEY UPDATE', [id])
+    await exercise()
+  })
+}
 
 beforeAll(async () => {
   fixture = await testDatabase()
@@ -63,11 +93,13 @@ it('serializes competing starts, gates ignition and journals a third-frame abort
   expect((await command('IGNITE', { token, operator_id: 'Other operator' })).statusCode).toBe(409)
   expect((await command('IGNITE', { token })).json().state).toBe('IGNITION')
   expect((await command('IGNITE', { token })).statusCode).toBe(409)
-  expect((await post('/api/faults/inject', { fault: 'CHAMBER_SPIKE' })).statusCode).toBe(200)
-  await inState('ABORTED', 1000)
-  await delay(80)
-  expect(bench.status.state).toBe('ABORTED')
-  expect(bench.status.valves).toBe(VALVES.V_PURGE)
+  await withRunWritesBlocked(id, async () => {
+    await injectFault(id, 'CHAMBER_SPIKE')
+    await inState('ABORTED', 1000)
+    await until(() => bench.status.state === 'ABORTED', 1000)
+    expect(bench.status.valves).toBe(VALVES.V_PURGE)
+  })
+  await waitForAck(id, 'AUTO_ABORT')
   const events = (
     await fixture.db.query('SELECT * FROM command_audit_log WHERE run_id=$1 ORDER BY issued_at', [
       id,
@@ -104,7 +136,7 @@ it('times out signal loss, then returns through purge and cooldown', async () =>
   const { id } = (await post('/api/runs/start-live', fixture.meta)).json()
   await delay(100)
   const start = performance.now()
-  await post('/api/faults/inject', { fault: 'LOSS_OF_SIGNAL' })
+  await injectFault(id, 'LOSS_OF_SIGNAL')
   await inState('ABORTED', 1100)
   expect(performance.now() - start).toBeGreaterThan(450)
   expect(core.operations.status.abort_reason).toBe('LOSS_OF_SIGNAL_WATCHDOG')
@@ -128,6 +160,7 @@ it('executes a full 18-second demo through the same token and interlocks', async
   await inState('IGNITION', 8500)
   await inState('SAFE', 13500)
   await inState('IDLE')
+  await waitForAck(id, 'RESET')
   const run = (await fixture.db.query('SELECT * FROM test_runs WHERE id=$1', [id])).rows[0]
   expect(run.status).toBe('COMPLETED')
   expect((await core.qualification.report(id)).overall_verdict).toBe('PASS')
@@ -180,8 +213,9 @@ it('quarantines the unit after a leak and retains the original disposition on la
   const start = await post('/api/runs/demo-nominal', { ...fixture.meta, uut_id })
   const id = start.json().id
   await inState('IGNITION', 8500)
+  await waitForAck(id, 'IGNITE')
   await delay(800)
-  expect((await post('/api/faults/inject', { fault: 'LOX_LEAK' })).statusCode).toBe(200)
+  await injectFault(id, 'LOX_LEAK')
   await inState('IDLE', 14000)
   const report = await core.qualification.report(id)
   expect(report.overall_verdict).toBe('FAIL')
@@ -211,9 +245,18 @@ async function postSample(uut_id: string) {
 
 it('records independent drop and CRC counters and REQ-COMMS-01 without corrupting nominal dynamics', async () => {
   const start = await post('/api/runs/demo-nominal', fixture.meta)
+  expect(start.statusCode, start.body).toBe(200)
   const id = start.json().id
-  await inState('IGNITION', 8500)
-  await post('/api/faults/inject', { fault: 'UDP_DROP_15' })
+  await inState('ARMED', 7500)
+  await withRunWritesBlocked(id, async () => {
+    await inState('IGNITION', 3500)
+    const early = await post('/api/faults/inject', { run_id: id, fault: 'UDP_DROP_15' })
+    expect(early.statusCode).toBe(409)
+    expect(early.json().error).toBe('COMMAND_IN_PROGRESS')
+    expect(bench.status.faults).toEqual([])
+  })
+  await waitForAck(id, 'IGNITE')
+  await injectFault(id, 'UDP_DROP_15')
   await inState('IDLE', 14000)
   const run = (await core.app.inject({ url: `/api/runs/${id}` })).json()
   expect(run.packet_loss_count).toBeGreaterThan(50)

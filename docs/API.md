@@ -18,6 +18,8 @@ The direct service listens at `http://127.0.0.1:4000`. Use the same routes throu
 
 For manual operation start a live run. Issue **PRESSURIZE** when the link is clean and the nozzle is cold. Wait for 1.5 s of verified tank pressure before **ARM**. Request a grant, then send **IGNITE** with the same operator and run. Use **CUTOFF** for MECO. After cooldown send **SAFE** and **RESET**. **ABORT** interrupts any active phase. The system initiates purge and cooldown. Never depend on this software for real equipment protection.
 
+An `FSM_CHANGE` event reports the simulated state immediately. At ignition the core still has to persist T-0. Clients issuing dependent commands should wait for the successful command response or the matching `IGNITE` entry with `ack_status=ACKED` in the run's command journal. A fault injection attempted during that write returns HTTP 409 with `COMMAND_IN_PROGRESS` and leaves the simulator unchanged. **ABORT** remains available during the write.
+
 ## Recorded data
 
 `POST /api/runs/import-csv` accepts a single multipart file and the fields `name`, `uut_id`, `bench_id`, `firmware_version`, `spec_id`, and optional `t0_offset_ms`. Send metadata first for direct COPY. Quoted CSV fields, CRLF and a UTF-8 BOM are accepted. Use finite decimals, increasing integer milliseconds, unsigned 16-bit masks and state codes 0–7. A failed parse returns HTTP 400 with a one-based line and column. The transaction rolls back.

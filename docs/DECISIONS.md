@@ -93,3 +93,9 @@ Group and order on the bucket's native timestamp. Convert only the output timest
 Use the shared Docker VM's monotonic clock for simulator send, core receipt, broadcast and protection outcomes. Keep the timing endpoint inside the simulator container network. Pair by run and sequence and reject incomplete or out-of-order evidence. A separate client times multipart import and complete JSON responses. Record animation callbacks in the production console with a second WebSocket client. Retain the timing pairs, trial durations, workload, host versions and source commit in [the benchmark archive](../benchmarks/README.md).
 
 CI checks the published arithmetic on every revision. Run a fresh characterization on a known host for publication. The release values describe a single observed workload. Shared CI machines have independent scheduling and resource limits.
+
+## DEC-021 · Verify state changes and acknowledgements separately
+
+The simulator can enter IGNITION while the core is still writing T-0. Report the physical state immediately. Use the command response or the run's ACKED journal entry to sequence dependent requests. An early fault request must receive a visible rejection without changing the plant. A redline must still reach the simulator during a blocked database write.
+
+The integration suite holds a PostgreSQL row lock on one simulated run to reproduce both cases. It checks the rejected request, releases the lock, waits for the ignition acknowledgement and verifies that the accepted fault produces both gaps and CRC failures. In a separate pressure test the simulated purge valve must open before the lock is released.

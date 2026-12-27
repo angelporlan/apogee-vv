@@ -224,6 +224,7 @@ test('enforces manual ignition, records a pressure abort and keeps Escape indepe
   await button(page, 'Arm Ignition Token').click()
   await page.getByRole('button', { name: /CONFIRM IGNITION/ }).click()
   await expect(station(page)).toHaveText('IGNITION')
+  await expect(page.locator('.audit tbody tr').filter({ hasText: 'IGNITE' })).toContainText('ACKED')
   await button(page, 'Chamber Spike → Auto-Abort').click()
   await expect(page.locator('.audit')).toContainText('AUTO_ABORT')
   await expect(page.locator('.audit')).toContainText('REDLINE P CHAMBER OVERPRESSURE')
