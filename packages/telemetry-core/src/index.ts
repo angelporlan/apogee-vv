@@ -9,6 +9,7 @@ import { ApiError, database, specifications } from './db.js'
 import { importCsv, sample, upload } from './import.js'
 import { TelemetryLink } from './receiver.js'
 import { Broadcast, localOrigin } from './broadcast.js'
+import { registerArchive } from './archive.js'
 import { Operations } from './operations.js'
 import { ControlLink } from './control-link.js'
 
@@ -32,7 +33,7 @@ export async function buildServer(options: ServerOptions = {}) {
   await db.query('SELECT id FROM test_runs LIMIT 0')
   await app.register(fastifyCors, {
     origin: (origin, cb) => cb(null, localOrigin(origin)),
-    methods: ['GET', 'POST', 'DELETE'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
   })
   await app.register(fastifyMultipart, {
     limits: { files: 1, fileSize: 256 * 1024 * 1024, fields: 10, fieldSize: 1024 },
@@ -57,6 +58,13 @@ export async function buildServer(options: ServerOptions = {}) {
         .code(error.statusCode)
         .send({ error: error instanceof Error ? error.message : 'Invalid request' })
     }
+    if (
+      error &&
+      typeof error === 'object' &&
+      'code' in error &&
+      ['23505', '23503'].includes(String(error.code))
+    )
+      return reply.code(409).send({ error: 'Conflicting or referenced record' })
     console.error(error)
     return reply.code(500).send({ error: 'Internal acquisition error' })
   })
@@ -94,6 +102,7 @@ export async function buildServer(options: ServerOptions = {}) {
   for (const [url, intent] of Object.entries(controls)) {
     app.post(url, (req) => operations.dispatch(intent, req.body))
   }
+  registerArchive(app, db)
   app.get('/api/health', async () => {
     await db.query('SELECT 1')
     const { rss, heapUsed } = process.memoryUsage()
