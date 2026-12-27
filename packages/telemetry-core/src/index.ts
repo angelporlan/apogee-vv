@@ -9,12 +9,15 @@ import { ApiError, database, specifications } from './db.js'
 import { importCsv, sample, upload } from './import.js'
 import { TelemetryLink } from './receiver.js'
 import { Broadcast, localOrigin } from './broadcast.js'
+import { Operations } from './operations.js'
+import { ControlLink } from './control-link.js'
 
 export interface ServerOptions {
   pool?: Pool
   root?: string
   udpPort?: number
   udpHost?: string
+  simUrl?: string
 }
 
 export async function buildServer(options: ServerOptions = {}) {
@@ -58,21 +61,39 @@ export async function buildServer(options: ServerOptions = {}) {
     return reply.code(500).send({ error: 'Internal acquisition error' })
   })
   function snapshot() {
-    return { run_id: link.runId, udp_connected: link.ageMs < 500, ...link.counters }
+    return operations.status
   }
   const hub = new Broadcast(app.server, snapshot)
   const link: TelemetryLink = new TelemetryLink(
     db,
-    ({ frame }) => hub.push(link.runId, frame),
+    (observation) => {
+      operations.observe(observation)
+      hub.push(link.runId, observation.frame)
+    },
     (error) => {
       console.error(error)
-      hub.publish({ type: 'ALERT', message: error.message })
+      operations.acquisitionFailure(error)
     },
   )
+  const simulator = new ControlLink(
+    options.simUrl ?? process.env.SIM_URL ?? 'http://127.0.0.1:4100',
+  )
+  const operations: Operations = new Operations(db, link, hub, simulator, specs)
   const udpPort = await link.listen(
     options.udpPort ?? Number(process.env.UDP_PORT ?? 5500),
     options.udpHost,
   )
+  const controls = {
+    '/api/runs/start-live': 'START_RUN',
+    '/api/runs/demo-nominal': 'RUN_NOMINAL_DEMO',
+    '/api/commands/arm-token': 'ARM_TOKEN',
+    '/api/commands': 'COMMAND',
+    '/api/faults/inject': 'INJECT_FAULT',
+    '/api/faults/clear': 'CLEAR_FAULTS',
+  } as const
+  for (const [url, intent] of Object.entries(controls)) {
+    app.post(url, (req) => operations.dispatch(intent, req.body))
+  }
   app.get('/api/health', async () => {
     await db.query('SELECT 1')
     const { rss, heapUsed } = process.memoryUsage()
@@ -98,10 +119,14 @@ export async function buildServer(options: ServerOptions = {}) {
       return reply.code(201).send(run)
     },
   )
-  app.addHook('preClose', async () => hub.close())
+  app.addHook('onReady', async () => operations.recover())
+  app.addHook('preClose', async () => {
+    await operations.shutdown()
+    hub.close()
+  })
   app.addHook('onClose', async () => {
     await link.close()
     if (!options.pool) await db.end()
   })
-  return { app, link, hub, udpPort, specs }
+  return { app, link, hub, udpPort, specs, operations }
 }
