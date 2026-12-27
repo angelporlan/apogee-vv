@@ -3,6 +3,7 @@ WORKDIR /workspace
 RUN npm install --global --no-audit --no-fund pnpm@11.22.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig*.json ./
 COPY packages/protocol/package.json packages/protocol/
+COPY packages/mission-control/package.json packages/mission-control/
 COPY packages/hil-simulator/package.json packages/hil-simulator/
 COPY packages/telemetry-core/package.json packages/telemetry-core/
 COPY packages/vv-engine/package.json packages/vv-engine/
@@ -25,6 +26,17 @@ COPY --from=simulator-build /output/ ./
 USER node
 EXPOSE 4100
 CMD ["node", "dist/main.js"]
+
+FROM protocol AS web-build
+COPY packages/mission-control packages/mission-control
+RUN pnpm --filter @apogee/mission-control build
+
+FROM nginx:1.28-alpine AS web
+COPY packages/mission-control/nginx.conf /etc/nginx/nginx.conf
+COPY --from=web-build /workspace/packages/mission-control/dist/ /srv/mission-control/
+USER nginx
+EXPOSE 8080
+ENTRYPOINT ["nginx", "-g", "daemon off;"]
 
 FROM protocol AS samples
 COPY scripts/generate-samples.ts scripts/

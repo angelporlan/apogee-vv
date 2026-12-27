@@ -74,7 +74,7 @@ services:
         condition: service_completed_successfully
       hil-simulator:
         condition: service_healthy
-    networks: [storage, bench]
+    networks: [storage, bench, console]
     healthcheck:
       test:
         [
@@ -86,7 +86,23 @@ services:
       interval: 5s
       timeout: 3s
       retries: 12
+  mission-control:
+    build:
+      context: .
+      target: web
+    depends_on:
+      telemetry-core:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${UI_PORT:-8080}:8080"
+    networks: [console]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 networks:
+  console: {}
   bench:
     internal: true
   storage: {}
