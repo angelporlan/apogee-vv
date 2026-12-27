@@ -16,7 +16,7 @@ export function bounds(run: Timeline, align: Alignment) {
 }
 const identifier = (s: string | null) =>
   s && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(s) ? s : ''
-const defaults: Channel[] = ['p_chamber', 'p_lox', 'vib_z']
+const defaults: Channel[] = ['p_chamber', 'p_lox']
 export function readView(search: string, run: Timeline): ViewState {
   const params = new URLSearchParams(search)
   const align = params.get('align') === 't0' ? 't0' : 'start'

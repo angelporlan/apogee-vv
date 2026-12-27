@@ -5,7 +5,10 @@ import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-
 import 'uplot/dist/uPlot.min.css'
 import './styles/base.css'
 import './styles/live.css'
+import './styles/history.css'
 import { Blank, Dialog, Feedback, Operator, useNotice, useOperator } from './components'
+import { Runs } from './Runs'
+import { PostMortem } from './analysis/PostMortem'
 import { Live } from './telemetry/Live'
 import { link, useBench } from './telemetry/link'
 import { EmergencyAbort } from './telemetry/Commands'
@@ -169,6 +172,8 @@ function App() {
         />
         <Routes>
           <Route path="/" element={<Live />} />
+          <Route path="/runs" element={<Runs />} />
+          <Route path="/runs/:runId" element={<PostMortem />} />
           <Route
             path="*"
             element={
