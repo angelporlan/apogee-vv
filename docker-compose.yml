@@ -17,6 +17,25 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+  migrate:
+    image: timescale/timescaledb:latest-pg16
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        for migration in /migrations/*.sql; do
+          psql -X -v ON_ERROR_STOP=1 --single-transaction --file="$$migration"
+        done
+    environment:
+      PGHOST: db
+      PGUSER: apogee
+      PGPASSWORD: ${POSTGRES_PASSWORD:-apogee-local}
+      PGDATABASE: apogee
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./db/migrations:/migrations:ro
+    networks: [storage]
 networks:
   storage: {}
 volumes:
