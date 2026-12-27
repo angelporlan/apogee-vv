@@ -15,7 +15,8 @@
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "pnpm -r build && pnpm -r typecheck && pnpm -r test && pnpm lint",
-    "generate-samples": "tsx scripts/generate-samples.ts"
+    "generate-samples": "tsx scripts/generate-samples.ts",
+    "test:integration": "pnpm generate-samples && pnpm --filter @apogee/telemetry-core test:integration"
   },
   "devDependencies": {
     "@apogee/protocol": "workspace:*",

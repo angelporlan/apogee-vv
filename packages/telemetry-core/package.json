@@ -12,9 +12,10 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run test",
+    "test": "vitest run --dir test",
     "start": "node dist/main.js",
-    "dev": "tsx watch src/main.ts"
+    "dev": "tsx watch src/main.ts",
+    "test:integration": "vitest run --dir integration --no-file-parallelism --testTimeout=60000 --hookTimeout=30000"
   },
   "dependencies": {
     "@apogee/protocol": "workspace:*",
