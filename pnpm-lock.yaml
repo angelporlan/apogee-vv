@@ -8,6 +8,9 @@ importers:
 
   .:
     devDependencies:
+      '@apogee/protocol':
+        specifier: workspace:*
+        version: link:packages/protocol
       '@biomejs/biome':
         specifier: 2.6.12
         version: 2.6.12

@@ -7,7 +7,7 @@
 Each gate requires a recursive build, strict TypeScript check, tests, and a healthy Docker Compose deployment of the services present at the milestone. Commits isolate reviewable changes. Annotated tags follow verification. Measured values below come from executed checks.
 
 - [x] **0 · Engineering baseline** — Publish the workspace, architecture, requirements and verification strategy. Confirm PostgreSQL readiness and verify the build tooling.
-- [ ] **1 · v0.1.0-protocol** — AC-001–003. Verify 68-byte wire compatibility, bit errors, idempotent migrations, four seeded assets and two deterministic 150,000-row captures.
+- [x] **1 · v0.1.0-protocol** — AC-001–003. Verify 68-byte wire compatibility, bit errors, idempotent migrations, four seeded assets and two deterministic 150,000-row captures.
 - [ ] **2 · v0.2.0-ingestion** — AC-004–006. Run HIL on a private link. Verify 100 Hz UDP delivery, bounded batching and rollback on invalid CSV.
 - [ ] **3 · v0.3.0-safety-query** — AC-007–010. Exercise transition matrix, token use, abort priority, watchdog, append-only audit, annotation isolation and peak-preserving time queries.
 - [ ] **4 · v0.4.0-vv-engine** — AC-011–012. Verify frozen requirements, five deterministic evaluators, qualification state and a readable PDF with command history.
@@ -19,6 +19,8 @@ Each gate requires a recursive build, strict TypeScript check, tests, and a heal
 The repository started with an isolated, private project scaffold. Its history remains on the local `scaffold-initial` branch. Only the new `main` history and Apogee-VV milestones are intended for public distribution.
 
 **Gate 0** · TypeScript 5.9.3 strict checks, build, 2 baseline tests and Biome passed. PostgreSQL 16.16 with TimescaleDB 2.32.3 accepts loopback connections at port 55432. Docker runtime image has Node 22.23.2. The macOS development shell has Node 26.3.0 and pnpm 11.22.0.
+
+**Gate 1** · The independent fixture, all 544 single-bit mutations and 16 tests passed. Reapplying SQL inserted 0 duplicate assets. PostgreSQL reports 6 tables, one telemetry hypertable and 4 baseline serial numbers. Each 15,507,065-byte CSV has 150,000 samples plus its header. The only modified field is chamber pressure at 142350–142364 ms.
 
 ## Change and recovery policy
 
