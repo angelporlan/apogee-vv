@@ -26,7 +26,7 @@ export class Broadcast {
 
   constructor(
     server: Server,
-    private snapshot: () => object,
+    private snapshot: () => { run_id: string | null },
   ) {
     this.ws = new WebSocketServer({
       server,
@@ -70,9 +70,12 @@ export class Broadcast {
       this.batch = []
       return
     }
-    const frames = this.batch
+    const station = this.snapshot()
+    // Idle beacons can straddle START_RUN or arrive while STOP_RUN drains the last SQL batch.
+    // The station may already have changed owners without another call to push().
+    const frames = this.source === station.run_id ? this.batch : []
     this.batch = []
-    this.publish({ type: 'TELEMETRY', ...this.snapshot(), frames, emitted_us: monotonicUs() })
+    this.publish({ type: 'TELEMETRY', ...station, frames, emitted_us: monotonicUs() })
   }
   publish(event: object) {
     if (!this.ws.clients.size) return

@@ -4,7 +4,7 @@ import { openAsBlob } from 'node:fs'
 import path from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { Bench } from '@apogee/hil-simulator'
-import { CSV_COLUMNS, type Sample } from '@apogee/protocol'
+import { CSV_COLUMNS, FSM, type Sample } from '@apogee/protocol'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { WebSocket } from 'ws'
 import { createRun, newCapture } from '../src/db.js'
@@ -22,6 +22,44 @@ beforeAll(async () => {
 afterAll(async () => {
   await core?.app.close()
   await fixture?.close()
+})
+
+it('never labels a queued idle beacon as part of a live WebSocket batch', async () => {
+  const capture = newCapture()
+  const ws = new WebSocket(`${base.replace('http:', 'ws:')}/ws`)
+  const observed: number[] = []
+  const drained = new Promise<void>((resolve) => {
+    ws.on('message', (raw) => {
+      const packet = JSON.parse(raw.toString())
+      if (packet.type === 'TELEMETRY' && packet.run_id === capture.id)
+        observed.push(...packet.frames.map((f: Sample) => f.fsm_state))
+      if (packet.type === 'END_CHECK') resolve()
+    })
+  })
+  await once(ws, 'open')
+  const beacon = {
+    seq_num: 0,
+    timestamp_us: 0n,
+    channels: Array(12).fill(1),
+    valve_bitmask: 0,
+    fsm_state: FSM.IDLE,
+  }
+  try {
+    core.hub.push(null, beacon)
+    core.link.begin(capture)
+    core.hub.flush()
+    core.hub.push(capture.id, { ...beacon, fsm_state: FSM.PRE_CHECK })
+    core.hub.flush()
+    // STOP_RUN already acknowledged while the session is draining its final SQL writes.
+    core.hub.push(null, beacon)
+    core.hub.flush()
+    core.hub.publish({ type: 'END_CHECK' })
+    await drained
+    expect(observed).toEqual([FSM.PRE_CHECK])
+  } finally {
+    ws.terminate()
+    await core.link.finish()
+  }
 })
 
 it('persists and broadcasts a complete 100 Hz UDP interval over real sockets', async () => {
