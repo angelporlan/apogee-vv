@@ -45,6 +45,10 @@ t_ms,p_chamber,thrust,p_inj,p_lox,p_fuel,p_n2,t_nozzle,t_chamber,t_lox,vib_z,v_b
 
 Connect to `/ws` for JSON events. Expect an initial STATUS and a TELEMETRY batch every 50 ms, including zero-frame batches during signal loss. Samples preserve the full integer microsecond timestamp as a decimal string. FSM_CHANGE, AUTO_ABORT, ABORT, ALERT, COMMAND_AUDIT and RUN_FINISHED bypass coalescing. Send the string PING for a PONG response. A slow consumer is disconnected after its queued data exceeds 1 MiB. On reconnect, reload the current station and command history.
 
+The `run_id` identifies the source of each non-empty batch. A null value denotes idle telemetry. A pending idle batch is discarded when a run takes ownership. Rebuild sample ordering with `seq_num` and `timestamp_us`. The batch field `emitted_us` uses the core's monotonic clock and has no calendar epoch. Treat an empty batch as a station update.
+
+For a pressure redline, the `AUTO_ABORT` command payload records `trigger_seq`, `trigger_received_us`, `state_us`, `dispatched_us`, `sim_ack_us` and `db_confirmed_us`. The latter two appear when their operations succeed. The broadcast precedes those completions. Fetch the command journal for the final outcome. The payload's `dispatch_ms` starts at core receipt. The [benchmark](../benchmarks/README.md) additionally measures transit from the simulator send call.
+
 ## Verification and validation
 
 - `GET /api/runs/:id/vv-report` returns the frozen YAML, digest, measured values, violation windows, verdict and disposition at issue time. It awaits an in-flight evaluation.

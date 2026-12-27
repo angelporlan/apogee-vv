@@ -1,6 +1,6 @@
 # Ground segment behavioral specification
 
-**Status** · Ready for implementation
+**Status** · Implemented and verified for v1.0.0. See the [acceptance matrix](expectations.md) and [verification ledger](../../../PLAN.md).
 
 An operator needs to rehearse a static-fire sequence and a test engineer needs to review recorded evidence for an identifiable unit. Both workflows must produce the same traceable qualification record. All data and command targets are simulated. The platform is a single-station tool for a trusted local user.
 
@@ -26,7 +26,7 @@ An operator needs to rehearse a static-fire sequence and a test engineer needs t
 
 ## Assumptions and risk
 
-- **ASSUMP-001** · Operator names are attribution, not proof of identity. The application is intentionally local. Do not expose it on an untrusted network.
+- **ASSUMP-001** · Operator names provide attribution only. The application is intentionally local. Do not expose it on an untrusted network.
 - **ASSUMP-002** · The default nominal sequence uses 2 s pre-check, 3 s pressurization, 1.5 s armed dwell, 8 s ignition and 3.5 s cooldown. Scheduler jitter may extend a phase. A failed interlock cannot be bypassed by the demo.
 - **ASSUMP-003** · A display window aligned to ignition uses signed offsets. If ignition is absent, use run start and report the missing reference.
 - **RISK-001** · A stale control response cannot supersede an abort. Refuse concurrent starts. Surface a control timeout and preserve audit evidence.

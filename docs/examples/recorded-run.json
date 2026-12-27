@@ -1,0 +1,483 @@
+{
+  "recording": "SIMULATED",
+  "pdf_sha256": "bebfd0a684e444e141362c5f62ef38d3694e5ad36a358c7117309202c9e46d5b",
+  "run": {
+    "id": "c23d0f2d-ca21-48ae-b189-adbdaaf8ad63",
+    "name": "Manual hot-fire",
+    "uut_id": "663e5efa-bc2c-417d-a256-a335d182b9dc",
+    "bench_id": "HIL-SIM-01",
+    "firmware_version": "ecu-v2.4.1",
+    "ingestion_source": "LIVE_UDP",
+    "source_filename": null,
+    "spec_id": "hotfire-nominal-v1",
+    "spec_sha256": "46be02fc026c1a7a17d4ce4470a5e6a1f74561d995fe0e369aa4b4352a73bee8",
+    "status": "ABORTED",
+    "t0_ignition_at": "2026-12-27T13:17:25.280Z",
+    "started_at": "2026-12-27T13:17:19.473Z",
+    "ended_at": "2026-12-27T13:17:35.424Z",
+    "sample_rate_hz": 500,
+    "total_frames": 7968,
+    "packet_loss_count": 0,
+    "corrupted_packet_count": 0,
+    "abort_reason": "REDLINE_P_CHAMBER_OVERPRESSURE",
+    "serial_number": "SIM-ENGINE-006",
+    "overall_verdict": "FAIL",
+    "duration_ms": 15951,
+    "t0_offset_ms": 5807
+  },
+  "reference": {
+    "id": "68807622-397c-413d-85a2-01f07bf00b79",
+    "name": "Nominal hot-fire",
+    "uut_id": "f5ea2e4b-586d-4f1a-8c2c-be2c9c82b8ee",
+    "bench_id": "HIL-SIM-01",
+    "firmware_version": "ecu-v2.4.1",
+    "ingestion_source": "LIVE_UDP",
+    "source_filename": null,
+    "spec_id": "hotfire-nominal-v1",
+    "spec_sha256": "46be02fc026c1a7a17d4ce4470a5e6a1f74561d995fe0e369aa4b4352a73bee8",
+    "status": "COMPLETED",
+    "t0_ignition_at": "2026-12-27T13:17:04.779Z",
+    "started_at": "2026-12-27T13:16:58.196Z",
+    "ended_at": "2026-12-27T13:17:16.325Z",
+    "sample_rate_hz": 500,
+    "total_frames": 9040,
+    "packet_loss_count": 0,
+    "corrupted_packet_count": 0,
+    "abort_reason": null,
+    "serial_number": "TEPREL-C-SN004",
+    "overall_verdict": "PASS",
+    "duration_ms": 18130,
+    "t0_offset_ms": 6583
+  },
+  "report": {
+    "id": "684a499d-7dda-4950-aef5-78ba79381a81",
+    "run_id": "c23d0f2d-ca21-48ae-b189-adbdaaf8ad63",
+    "uut_id": "663e5efa-bc2c-417d-a256-a335d182b9dc",
+    "overall_verdict": "FAIL",
+    "spec_id": "hotfire-nominal-v1",
+    "spec_sha256": "46be02fc026c1a7a17d4ce4470a5e6a1f74561d995fe0e369aa4b4352a73bee8",
+    "spec_yaml": "spec_id: hotfire-nominal-v1\ndescription: Synthetic liquid propulsion stand acceptance criteria\nrequirements:\n  - id: REQ-PROP-01\n    title: Chamber pressure rise time\n    type: rise_time\n    severity: CRITICAL\n    channel: p_chamber\n    window: { from_ms: 0, to_ms: 1500 }\n    target_value: 40\n    max_duration_ms: 800\n  - id: REQ-PROP-02\n    title: Steady chamber pressure\n    type: steady_state_band\n    severity: CRITICAL\n    channel: p_chamber\n    window: { from_ms: 1500, to_ms: 7500 }\n    before_meco_ms: 500\n    min: 41\n    max: 45\n    max_violation_ms: 50\n  - id: REQ-THERM-01\n    title: Nozzle temperature ceiling\n    type: max_threshold\n    severity: CRITICAL\n    channel: t_nozzle\n    limit: 1050\n  - id: REQ-DYN-01\n    title: Chamber pressure rise gradient\n    type: max_rate_of_change\n    severity: WARNING\n    channel: p_chamber\n    window: { from_ms: 0, to_ms: 1000 }\n    max_delta_per_sec: 140\n  - id: REQ-COMMS-01\n    title: Telemetry loss and corruption ratio\n    type: packet_loss_ratio\n    severity: WARNING\n    max_ratio: 0.005\n",
+    "results": [
+      {
+        "id": "REQ-PROP-01",
+        "unit": "ms",
+        "title": "Chamber pressure rise time",
+        "status": "PASS",
+        "severity": "CRITICAL",
+        "threshold": 800,
+        "margin_pct": 30.875,
+        "measured_value": 553,
+        "violation_windows": [],
+        "first_violation_t_ms": null
+      },
+      {
+        "id": "REQ-PROP-02",
+        "unit": "ms",
+        "title": "Steady chamber pressure",
+        "status": "FAIL",
+        "severity": "CRITICAL",
+        "threshold": 50,
+        "margin_pct": -6052,
+        "measured_value": 3076,
+        "violation_windows": [
+          {
+            "to_t_ms": 5765,
+            "from_t_ms": 2689,
+            "peak_value": 33.873264
+          }
+        ],
+        "first_violation_t_ms": 2689
+      },
+      {
+        "id": "REQ-THERM-01",
+        "unit": "°C",
+        "title": "Nozzle temperature ceiling",
+        "status": "PASS",
+        "severity": "CRITICAL",
+        "threshold": 1050,
+        "margin_pct": 14.141624762,
+        "measured_value": 901.51294,
+        "violation_windows": [],
+        "first_violation_t_ms": null
+      },
+      {
+        "id": "REQ-DYN-01",
+        "unit": "bar/s",
+        "title": "Chamber pressure rise gradient",
+        "status": "PASS",
+        "severity": "WARNING",
+        "threshold": 140,
+        "margin_pct": 12.032142857,
+        "measured_value": 123.155,
+        "violation_windows": [],
+        "first_violation_t_ms": null
+      },
+      {
+        "id": "REQ-COMMS-01",
+        "unit": "ratio",
+        "title": "Telemetry loss and corruption ratio",
+        "status": "PASS",
+        "severity": "WARNING",
+        "threshold": 0.005,
+        "margin_pct": 100,
+        "measured_value": 0,
+        "violation_windows": [],
+        "first_violation_t_ms": null
+      }
+    ],
+    "generated_at": "2026-12-27T13:17:35.427Z",
+    "qualification_status": "QUARANTINED"
+  },
+  "annotations": [
+    {
+      "id": "561d4760-86a3-4ec7-893a-18079a97c8f6",
+      "run_id": "c23d0f2d-ca21-48ae-b189-adbdaaf8ad63",
+      "author_name": "A. Porlán — Elche",
+      "category": "ANOMALY",
+      "channel": "p_chamber",
+      "t_start_ms": 8496,
+      "t_end_ms": null,
+      "body": "Chamber pressure below band. Review the LOX pressure drop before the abort.",
+      "created_at": "2026-12-27T13:17:55.855Z"
+    }
+  ],
+  "commands": [
+    {
+      "id": "17",
+      "run_id": "c23d0f2d-ca21-48ae-b189-adbdaaf8ad63",
+      "command_id": "7ed8fb66-cab2-4101-bc50-849acba96b63",
+      "operator_id": "A. Porlán — Elche",
+      "command_type": "START_RUN",
+      "payload": {
+        "serial_number": "SIM-ENGINE-006",
+        "sample_rate_hz": 500
+      },
+      "ack_status": "ACKED",
+      "rejection_reason": null,
+      "issued_at": "2026-12-27T13:17:19.472Z",
+      "acked_at": "2026-12-27T13:17:19.478Z",
+      "latency_ms": 6
+    },
+    {
+      "id": "18",
+      "run_id": "c23d0f2d-ca21-48ae-b189-adbdaaf8ad63",
+      "command_id": "2ccbd2e7-1fc2-4743-ac7c-4c6e2c9f7216",
+      "operator_id": "A. Porlán — Elche",
+      "command_type": "PRESSURIZE",
+      "payload": {},
+      "ack_status": "ACKED",
+      "rejection_reason": null,
+      "issued_at": "2026-12-27T13:17:19.936Z",
+      "acked_at": "2026-12-27T13:17:19.942Z",
+      "latency_ms": 6
+    },
+    {
+      "id": "19",
+      "run_id": "c23d0f2d-ca21-48ae-b189-adbdaaf8ad63",
+      "command_id": "c580939b-ef90-4d6d-a566-f99618dd9709",
+      "operator_id": "A. Porlán — Elche",
+      "command_type": "ARM",
+      "payload": {},
+      "ack_status": "ACKED",
+      "rejection_reason": null,
+      "issued_at": "2026-12-27T13:17:23.171Z",
+      "acked_at": "2026-12-27T13:17:23.176Z",
+      "latency_ms": 5
+    },
+    {
+      "id": "20",
+      "run_id": "c23d0f2d-ca21-48ae-b189-adbdaaf8ad63",
+      "command_id": "54070510-0613-4370-9c1f-ea474887fb0d",
+      "operator_id": "A. Porlán — Elche",
+      "command_type": "ARM_TOKEN",
+      "payload": {},
+      "ack_status": "ACKED",
+      "rejection_reason": null,
+      "issued_at": "2026-12-27T13:17:23.972Z",
+      "acked_at": "2026-12-27T13:17:23.972Z",
+      "latency_ms": 0
+    },
+    {
+      "id": "21",
+      "run_id": "c23d0f2d-ca21-48ae-b189-adbdaaf8ad63",
+      "command_id": "ef45e2b6-678a-458e-a354-5be93a978a07",
+      "operator_id": "A. Porlán — Elche",
+      "command_type": "IGNITE",
+      "payload": {},
+      "ack_status": "ACKED",
+      "rejection_reason": null,
+      "issued_at": "2026-12-27T13:17:25.277Z",
+      "acked_at": "2026-12-27T13:17:25.281Z",
+      "latency_ms": 4
+    },
+    {
+      "id": "22",
+      "run_id": "c23d0f2d-ca21-48ae-b189-adbdaaf8ad63",
+      "command_id": "37ef7be9-ea1b-4141-b5b4-52293fdd31af",
+      "operator_id": "A. Porlán — Elche",
+      "command_type": "INJECT_FAULT",
+      "payload": {
+        "fault": "LOX_LEAK"
+      },
+      "ack_status": "ACKED",
+      "rejection_reason": null,
+      "issued_at": "2026-12-27T13:17:27.090Z",
+      "acked_at": "2026-12-27T13:17:27.095Z",
+      "latency_ms": 6
+    },
+    {
+      "id": "23",
+      "run_id": "c23d0f2d-ca21-48ae-b189-adbdaaf8ad63",
+      "command_id": "d3196efc-fcbb-474a-94be-5c44f459d4c5",
+      "operator_id": "A. Porlán — Elche",
+      "command_type": "INJECT_FAULT",
+      "payload": {
+        "fault": "CHAMBER_SPIKE"
+      },
+      "ack_status": "ACKED",
+      "rejection_reason": null,
+      "issued_at": "2026-12-27T13:17:31.538Z",
+      "acked_at": "2026-12-27T13:17:31.541Z",
+      "latency_ms": 3
+    },
+    {
+      "id": "24",
+      "run_id": "c23d0f2d-ca21-48ae-b189-adbdaaf8ad63",
+      "command_id": "a4ecd8da-5412-4d7d-9618-0a155d81e1b3",
+      "operator_id": "SAFETY_MONITOR",
+      "command_type": "AUTO_ABORT",
+      "payload": {
+        "reason": "REDLINE_P_CHAMBER_OVERPRESSURE",
+        "state_us": 5795822827,
+        "sim_ack_us": 5795826803,
+        "dispatch_ms": 0.807,
+        "trigger_seq": 6034,
+        "dispatched_us": 5795823272,
+        "db_confirmed_us": 5795824871,
+        "trigger_received_us": 5795822465
+      },
+      "ack_status": "ACKED",
+      "rejection_reason": null,
+      "issued_at": "2026-12-27T13:17:31.546Z",
+      "acked_at": "2026-12-27T13:17:31.551Z",
+      "latency_ms": 4
+    },
+    {
+      "id": "25",
+      "run_id": "c23d0f2d-ca21-48ae-b189-adbdaaf8ad63",
+      "command_id": "58efe5f1-e6e5-42a3-afbd-fc72884321a6",
+      "operator_id": "SAFETY_MONITOR",
+      "command_type": "COOLDOWN",
+      "payload": {},
+      "ack_status": "ACKED",
+      "rejection_reason": null,
+      "issued_at": "2026-12-27T13:17:31.901Z",
+      "acked_at": "2026-12-27T13:17:31.904Z",
+      "latency_ms": 3
+    },
+    {
+      "id": "26",
+      "run_id": "c23d0f2d-ca21-48ae-b189-adbdaaf8ad63",
+      "command_id": "7128dec0-decb-443f-b602-c6f5843d7ab3",
+      "operator_id": "SAFETY_MONITOR",
+      "command_type": "SAFE",
+      "payload": {},
+      "ack_status": "ACKED",
+      "rejection_reason": null,
+      "issued_at": "2026-12-27T13:17:35.405Z",
+      "acked_at": "2026-12-27T13:17:35.409Z",
+      "latency_ms": 4
+    },
+    {
+      "id": "27",
+      "run_id": "c23d0f2d-ca21-48ae-b189-adbdaaf8ad63",
+      "command_id": "9079d014-b381-4ba3-b5d9-4c210aed422c",
+      "operator_id": "SAFETY_MONITOR",
+      "command_type": "RESET",
+      "payload": {},
+      "ack_status": "ACKED",
+      "rejection_reason": null,
+      "issued_at": "2026-12-27T13:17:36.176Z",
+      "acked_at": "2026-12-27T13:17:36.177Z",
+      "latency_ms": 0
+    }
+  ],
+  "frames": {
+    "first_excursion": [
+      {
+        "timestamp_us": "8492000",
+        "seq_num": 4246,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          41.00852, 28.654572, 48.410484, 51.72449, 53.469437, 191.97498, 722.8801, 1202.2451,
+          -181.91557, 2.7337668, 27.804024, 6.536205
+        ]
+      },
+      {
+        "timestamp_us": "8494000",
+        "seq_num": 4247,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          41.002846, 28.67127, 48.352196, 51.785583, 53.436527, 191.87077, 723.0154, 1200.892,
+          -181.94058, 4.7750015, 27.834036, 6.549457
+        ]
+      },
+      {
+        "timestamp_us": "8496000",
+        "seq_num": 4248,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          40.992424, 28.577747, 48.386005, 51.770477, 53.434666, 191.9416, 723.93304, 1201.7198,
+          -181.88245, 3.5579758, 27.841717, 6.5433836
+        ]
+      },
+      {
+        "timestamp_us": "8498000",
+        "seq_num": 4249,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          40.97831, 28.611406, 48.378258, 51.75009, 53.489452, 191.86806, 723.8611, 1202.6729,
+          -181.94167, 4.1190767, 27.811302, 6.5322495
+        ]
+      },
+      {
+        "timestamp_us": "8500000",
+        "seq_num": 4250,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          40.966743, 28.585968, 48.359776, 51.68189, 53.443707, 191.83537, 723.2757, 1202.933,
+          -181.93004, 3.2919025, 27.843296, 6.551439
+        ]
+      }
+    ],
+    "reference_at_same_ignition_offset": [
+      {
+        "timestamp_us": "9268000",
+        "seq_num": 4634,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          42.98531, 29.970194, 50.78256, 53.896248, 53.48493, 190.80676, 726.7258, 1205.0675,
+          -181.96243, 4.236133, 27.832954, 6.54262
+        ]
+      },
+      {
+        "timestamp_us": "9270000",
+        "seq_num": 4635,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          42.98437, 29.927937, 50.63072, 53.92161, 53.424988, 190.79836, 727.70667, 1204.7408,
+          -182.04958, 3.0276108, 27.814476, 6.542084
+        ]
+      },
+      {
+        "timestamp_us": "9272000",
+        "seq_num": 4636,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          42.975426, 29.941784, 50.73009, 53.98914, 53.444317, 190.86128, 727.3976, 1203.4777,
+          -182.05751, 2.2560687, 27.833832, 6.5316086
+        ]
+      },
+      {
+        "timestamp_us": "9274000",
+        "seq_num": 4637,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          42.97164, 29.900225, 50.77344, 53.970463, 53.455357, 190.87318, 728.01544, 1205.1134,
+          -182.01945, 2.519287, 27.833624, 6.554786
+        ]
+      },
+      {
+        "timestamp_us": "9276000",
+        "seq_num": 4638,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          42.967224, 29.968348, 50.727287, 53.999928, 53.477303, 190.78326, 728.5282, 1204.8606,
+          -182.02266, 3.2619307, 27.797764, 6.527724
+        ]
+      }
+    ],
+    "auto_abort": [
+      {
+        "timestamp_us": "12062000",
+        "seq_num": 6031,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          32.782166, 22.7721, 38.701942, 42.8341, 53.43693, 189.33073, 901.2862, 1259.2549,
+          -182.0836, 6.819184, 27.789856, 6.5505967
+        ]
+      },
+      {
+        "timestamp_us": "12064000",
+        "seq_num": 6032,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          67.86786, 47.850758, 80.10315, 42.793804, 53.414524, 189.41473, 900.4715, 1259.9806,
+          -182.08011, 6.298044, 27.791334, 6.5475917
+        ]
+      },
+      {
+        "timestamp_us": "12066000",
+        "seq_num": 6033,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          67.982124, 47.937977, 80.28941, 42.840466, 53.38052, 189.35927, 900.55743, 1258.3159,
+          -182.12196, 7.2591033, 27.81131, 6.5396585
+        ]
+      },
+      {
+        "timestamp_us": "12068000",
+        "seq_num": 6034,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          68.07954, 48.028492, 80.33673, 42.850727, 53.445335, 189.41353, 900.79376, 1259.3447,
+          -182.13031, 6.9439507, 27.842943, 6.559193
+        ]
+      },
+      {
+        "timestamp_us": "12070000",
+        "seq_num": 6035,
+        "fsm_state": 4,
+        "valve_bitmask": 7,
+        "channels": [
+          68.152466, 48.10817, 80.40327, 42.845753, 53.455486, 189.39276, 901.49805, 1260.0258,
+          -182.18474, 6.639048, 27.773914, 6.5480866
+        ]
+      },
+      {
+        "timestamp_us": "12072000",
+        "seq_num": 6036,
+        "fsm_state": 7,
+        "valve_bitmask": 8,
+        "channels": [
+          68.19422, 48.10447, 80.51301, 53.638874, 53.105698, 189.17934, 899.95856, 1256.5928,
+          -182.15259, 3.5048897, 27.928034, 2.221963
+        ]
+      },
+      {
+        "timestamp_us": "12074000",
+        "seq_num": 6037,
+        "fsm_state": 7,
+        "valve_bitmask": 8,
+        "channels": [
+          68.2001, 48.15043, 80.423645, 53.28722, 52.837017, 189.44408, 897.57526, 1254.6647,
+          -182.17416, 2.7759356, 27.944857, 2.2027678
+        ]
+      }
+    ]
+  }
+}

@@ -79,3 +79,17 @@ At overview scale the legend reads the containing bucket. A pressure peak marker
 ## DEC-017 · Same-origin deployment
 
 A non-root Nginx process serves the Vite build, resolves the core through Docker DNS, forwards WebSocket upgrades and streams requests without staging entire uploads on disk. Browser history routes fall back to the application entry point. The UI can reach only the API network. PostgreSQL and the simulated plant never share a network. Bind published ports to loopback.
+
+## DEC-018 · Acquisition identity at broadcast time
+
+A run may start between two 50 ms WebSocket ticks. During finalization the simulator can also resume idle beacons before SQL has drained. Recheck the source of a buffered batch against the current run ID at emission. Publish an empty heartbeat on mismatch. The last active batch is explicitly flushed before releasing the input. A socket regression test covers both boundaries.
+
+## DEC-019 · Aggregate in the native time domain
+
+Group and order on the bucket's native timestamp. Convert only the output timestamps to relative milliseconds. Moving the conversion outside the grouping key removes repeated numeric conversions from the input scan. Compare the entire min, mean and max arrays for the same recording under two display origins, including an ignition epoch offset by 140,114 ms.
+
+## DEC-020 · Separate the clocks and publish the observations
+
+Use the shared Docker VM's monotonic clock for simulator send, core receipt, broadcast and protection outcomes. Keep the timing endpoint inside the simulator container network. Pair by run and sequence and reject incomplete or out-of-order evidence. A separate client times multipart import and complete JSON responses. Record animation callbacks in the production console with a second WebSocket client. Retain the timing pairs, trial durations, workload, host versions and source commit in [the benchmark archive](../benchmarks/README.md).
+
+CI checks the published arithmetic on every revision. Run a fresh characterization on a known host for publication. The release values describe a single observed workload. Shared CI machines have independent scheduling and resource limits.

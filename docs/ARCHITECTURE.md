@@ -5,26 +5,28 @@ Apogee-VV is a local engineering demonstrator for **synthetic** static-fire data
 ## Data and authority boundaries
 
 ```mermaid
-flowchart LR
-  Browser["Mission Control<br/>React · uPlot · P&ID"] -->|HTTP + WebSocket| Web["UI host"]
-  Web --> Core
-  CSV["Recorded CSV"] -->|multipart| Core
+flowchart TD
+  Browser["Mission Control<br/>React · uPlot · P&ID"] <-->|HTTP + WebSocket| Web["Nginx · 8080"]
+  Web <-->|API + WS proxy| Core
+  CSV["Recorded CSV"] -->|multipart| Web
   subgraph Bench["Isolated bench network"]
     Sim["HIL simulator<br/>discrete synthetic plant"]
     Core["Telemetry Core<br/>Fastify · FSM · watchdog"]
-    Sim -->|68 B UDP / 5500| Core
-    Core -->|internal HTTP / 4100| Sim
+    Sim <-->|UDP 5500 · HTTP 4100| Core
   end
   subgraph Storage["Data network"]
     PG[("PostgreSQL 16<br/>TimescaleDB")]
   end
-  Core -->|batch + streaming COPY| PG
+  Core <-->|batches and queries| PG
   Core -->|completed run| VV["V&V engine<br/>YAML · SHA-256 · PDFKit"]
-  VV <-->|raw observations + verdict| PG
-  PG -->|raw or bucket extrema| Core
+  VV <-->|raw evidence + verdict| PG
+  classDef service fill:#10273a,stroke:#38bdf8,color:#f0f9ff
+  classDef evidence fill:#20203b,stroke:#a78bfa,color:#f5f3ff
+  class Core,Sim,Web,Browser service
+  class PG,VV,CSV evidence
 ```
 
-The simulator has no database credentials or network route to storage. Only the core owns the command state. Client labels identify operators for local audit. They provide no authentication. Host access is restricted to loopback by default. Keep the environment on a trusted workstation.
+The simulator sends UDP frames to the core on port 5500. It accepts internal HTTP commands on port 4100 and has no database credentials or network route to storage. Only the core owns the command state. The V&V engine runs inside the core process and shares its database pool. Client labels identify operators for local audit. They provide no authentication. Host access is restricted to loopback by default. Keep the environment on a trusted workstation.
 
 ## Acquisition lifecycle
 
@@ -61,5 +63,7 @@ The nominal sequence requests the same gated transitions as an operator. An abor
 The time origin is explicit. Stored annotations use run-relative milliseconds. Requirement windows are tied to ignition when available. The query service translates display coordinates to absolute instants and projects output back to the requested axis. For comparisons each run uses its own ignition epoch. The browser requests raw samples only at a suitable zoom, draws average curves inside min–max bands and obtains actual state and valve values for replay.
 
 ## Deployment and failure containment
+
+The default host endpoints are `127.0.0.1:8080` for the UI origin, `127.0.0.1:4000` for the direct HTTP and WebSocket API, `127.0.0.1:5500/udp` for acquisition and `127.0.0.1:55432` for the database. Change `UI_PORT`, `API_PORT`, `UDP_PORT` or `DB_PORT` to resolve host conflicts. The UI reverse proxy forwards `/api/` and `/ws`. The simulator command service has no host port.
 
 The initial schema is additive and idempotent. Verify database readiness, apply SQL, then bring up dependent processes. A failed migration must prevent API startup. Preserve the PostgreSQL volume during upgrades. Back up the database before schema changes. The station is intentionally single-writer. Scheduling delays, a stalled process, UDP spoofing on a trusted link and loss of power remain outside software protection guarantees.
