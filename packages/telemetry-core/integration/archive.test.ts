@@ -1,14 +1,17 @@
-import { afterAll, beforeAll, expect, it } from 'vitest'
+import { createReadStream } from 'node:fs'
+import { join } from 'node:path'
+import { createInterface } from 'node:readline'
 import type {
   Annotation,
   Asset,
+  QualificationReport,
   Run,
   Sample,
   TelemetryQuery,
-  QualificationReport,
 } from '@apogee/protocol'
+import { afterAll, beforeAll, expect, it } from 'vitest'
 import { buildServer } from '../src/index.js'
-import { testDatabase } from './fixture.js'
+import { root, testDatabase } from './fixture.js'
 
 let fixture: Awaited<ReturnType<typeof testDatabase>>
 let core: Awaited<ReturnType<typeof buildServer>>
@@ -57,6 +60,41 @@ it('preserves a 68.4 bar spike in a 1,200-bucket envelope and recovers exactly 8
   expect(raw.series.p_chamber.flatMap((p, i) => (p > 62 ? [raw.timestampsMs[i]] : []))).toEqual([
     142350, 142352, 142354, 142356, 142358, 142360, 142362, 142364,
   ])
+})
+
+it('matches every pressure minimum, mean and maximum to the source CSV', async () => {
+  const data = await get<TelemetryQuery>(
+    `/api/runs/${run.id}/telemetry?channels=p_chamber&fromMs=0&toMs=300000&buckets=1200`,
+  )
+  if (data.mode !== 'envelope' || !data.series.p_chamber) throw Error('Missing pressure envelope')
+  const actual = data.series.p_chamber
+  const file = join(root, 'scripts/samples/hidden-spike-500hz-150k.csv')
+  const lines = createInterface({ input: createReadStream(file), crlfDelay: Infinity })
+  const buckets = Array.from({ length: 1200 }, () => ({
+    min: Infinity,
+    max: -Infinity,
+    sum: 0,
+    count: 0,
+  }))
+  for await (const row of lines) {
+    if (row.startsWith('t_ms,')) continue
+    const [elapsed, pressure] = row.split(',', 2)
+    const bucket = buckets[Math.floor(Number(elapsed) / 250)]
+    if (!bucket) throw Error(`Unexpected sample time ${elapsed}`)
+    // PostgreSQL REAL stores a binary32 value and AVG accumulates it in double precision.
+    const bar = Math.fround(Number(pressure))
+    bucket.min = Math.min(bucket.min, bar)
+    bucket.max = Math.max(bucket.max, bar)
+    bucket.sum += bar
+    bucket.count++
+  }
+  expect(data.timestampsMs).toEqual(buckets.map((_, i) => i * 250))
+  expect(actual.min.map(Math.fround)).toEqual(buckets.map((b) => b.min))
+  expect(actual.max.map(Math.fround)).toEqual(buckets.map((b) => b.max))
+  for (const [i, bucket] of buckets.entries()) {
+    expect(bucket.count).toBe(125)
+    expect(actual.avg[i]).toBeCloseTo(bucket.sum / bucket.count, 9)
+  }
 })
 
 it('keeps all 1,200 extrema and means identical across a non-aligned T-0 shift', async () => {

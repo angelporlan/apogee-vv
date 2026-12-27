@@ -10,7 +10,7 @@
 | AC-006 | REQ-006 | A 150,000-row import commits once. A bad column reports the exact line and rolls back all writes.                              | Multipart + COPY integration              |
 | AC-007 | REQ-007 | Reject every illegal edge, token replay, expiry, wrong operator and unmet dwell. Preserve both accepted and rejected history.  | Matrix, time and audit tests              |
 | AC-008 | REQ-008 | Abort on the third high frame, overtemperature or link silence. Reject stale acknowledgements. Manual abort remains available. | Unit clocks and HIL integration           |
-| AC-009 | REQ-009 | A 1,200-bucket envelope retains 68.4 bar. A close zoom exposes eight samples. Reject invalid channels. Verify signed T-0.      | TimescaleDB queries                       |
+| AC-009 | REQ-009 | Match all 1,200 pressure buckets to the CSV. Preserve 68.4 bar and eight raw samples. Check channels and signed T-0.           | CSV and TimescaleDB queries               |
 | AC-010 | REQ-010 | UUT history and exposure match its runs. Cross-run annotation access cannot mutate another run.                                | API integration                           |
 | AC-011 | REQ-011 | Test boundaries, missing evidence, windows, all verdicts, frozen YAML digest and quarantine persistence.                       | Rule and persistence tests                |
 | AC-012 | REQ-012 | Read a generated PDF, verify identifier, requirements and audit content.                                                       | PDF signature, extraction and page review |

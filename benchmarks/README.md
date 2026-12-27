@@ -1,6 +1,6 @@
 # Benchmark evidence · v1.0.0
 
-The recording began at **2026-12-27 13:10:55 UTC** on [89a8c4e](https://github.com/angelporlan/apogee-vv/commit/89a8c4e6fe0f59493c21e99b9fa56e957602971a), with a clean working tree. The release adds the observation files, arithmetic check and documentation. No application code changed after this measurement.
+The recording began at **2026-12-27 13:10:55 UTC** on [89a8c4e](https://github.com/angelporlan/apogee-vv/commit/89a8c4e6fe0f59493c21e99b9fa56e957602971a), with a clean working tree. The release adds observations, tests and documentation. The application code is identical to the measured revision.
 
 [Measurements and trial durations](v1.0.0/measurements.json) · [15,000 timestamp pairs](v1.0.0/udp-trace.csv.gz) · [Runner](../scripts/benchmark.ts) · [Analysis](../scripts/measurements.ts)
 
@@ -62,6 +62,10 @@ Nearest-rank percentiles use the one-based sorted index `ceil(p × n / 100)`. Th
 ## How to interpret the evidence
 
 At t = 142.350 s, the 15 ms synthetic excursion hits eight sample instants. The 250 ms bucket beginning at 142.250 s averages 44.62385 bar and reaches 68.4 bar. Raw retrieval confirms timestamps 142350 through 142364 ms in 2 ms increments. V&V counts 16 ms under a sample-and-hold model. The offline requirement permits 50 ms of cumulative deviation.
+
+![A single high maximum in a 250 ms bucket resolves to eight high samples spaced 2 ms apart](../docs/figures/chamber-pressure.svg)
+
+The left plot shows 11 of the 1,200 buckets, with means at bucket centers and a vertical range at the excursion. The right plot holds each observation until the following sample. Both axes use time from run start. The [archive integration test](../packages/telemetry-core/integration/archive.test.ts) streams the original CSV independently, rounds each observation to the storage precision and checks every pressure minimum, mean and maximum against the API.
 
 The live protection test is independent. The third high sequence was 3531. Receipt took 4.950 ms from send. The state transitioned at 5.506 ms and dispatch began by 6.028 ms. The SQL update to `ABORTED` completed at 9.262 ms and the simulator acknowledged at 11.242 ms. The command journal is persisted after those outcomes. The runner reports a missed target if dispatch or the SQL update reaches 20 ms.
 
