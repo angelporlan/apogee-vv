@@ -24,3 +24,23 @@ COPY --from=simulator-build /output/ ./
 USER node
 EXPOSE 4100
 CMD ["node", "dist/main.js"]
+
+FROM protocol AS samples
+COPY scripts/generate-samples.ts scripts/
+RUN pnpm generate-samples
+
+FROM protocol AS core-build
+COPY packages/telemetry-core packages/telemetry-core
+RUN --mount=type=cache,id=apogee-vv-store,target=/pnpm/store \
+    pnpm --filter @apogee/telemetry-core build && \
+    pnpm --store-dir /pnpm/store --filter @apogee/telemetry-core deploy --legacy --prod /output
+
+FROM node:22-alpine AS core
+WORKDIR /app
+COPY --from=core-build /output/ ./
+COPY --from=samples /workspace/scripts/samples/ scripts/samples/
+COPY specs/ specs/
+ENV RESOURCE_ROOT=/app
+USER node
+EXPOSE 4000 5500/udp
+CMD ["node", "dist/main.js"]

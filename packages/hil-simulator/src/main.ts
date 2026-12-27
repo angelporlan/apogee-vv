@@ -12,10 +12,10 @@ const refresh = async () => {
   try {
     address = (await lookup(host, { family: 4 })).address
   } catch {
-    address = undefined
+    // Keep the previous endpoint during a transient service discovery failure.
   }
 }
-await refresh()
+void refresh()
 const resolution = setInterval(refresh, 2000)
 socket.on('error', (error) => console.error('Bench link error', error.message))
 bench.start((bytes) => {

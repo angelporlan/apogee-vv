@@ -15,11 +15,12 @@ export class ApiError extends Error {
   }
 }
 
-export function database() {
+export function database(options = '') {
   return new Pool(
     process.env.DATABASE_URL
-      ? { connectionString: process.env.DATABASE_URL }
+      ? { options, connectionString: process.env.DATABASE_URL }
       : {
+          options,
           host: process.env.PGHOST ?? '127.0.0.1',
           port: Number(process.env.PGPORT ?? 55432),
           database: process.env.PGDATABASE ?? 'apogee',
