@@ -12,7 +12,7 @@ Each gate requires a recursive build, strict TypeScript check, tests, and a heal
 - [x] **3 · v0.3.0-safety-query** — AC-007–010. Exercise transition matrix, token use, abort priority, watchdog, append-only audit, annotation isolation and peak-preserving time queries.
 - [x] **4 · v0.4.0-vv-engine** — AC-011–012. Verify frozen requirements, five deterministic evaluators, qualification state and a readable PDF with command history.
 - [x] **5 · v0.5.0-mission-control** — AC-013–015. Operate the live bench, verify ring buffers, replay, annotations, comparison, deep links, UUT registration and import in the integrated stack.
-- [ ] **6 · v1.0.0** — AC-016–017. Run the Docker benchmark, capture the results, publish operator instructions and changelog, verify GitHub Actions and release the tested commit.
+- [x] **6 · v1.0.0** — AC-016–017. Run the Docker benchmark, capture the results, publish operator instructions and changelog, verify GitHub Actions and release the tested commit.
 
 ## Verification ledger
 
@@ -29,6 +29,12 @@ The repository started with an isolated, private project scaffold. Its history r
 **Gate 4** · 134 unit checks and 26 integration tests passed. The Docker endpoint generated a 4,203-byte A4 report for the 150,000-frame spike capture. Extracted run ID, serial, SHA-256, five requirements, 16 ms exposure and 68.4 bar peak matched JSON. Poppler rendered the report and the multi-page audit test with 36 commands. Live leak and communication faults produced FAIL and PASS_WITH_WARNINGS respectively. A later pass retained quarantine.
 
 **Gate 5** · The strict recursive build, 144 unit checks, 26 integration tests and 4 Chromium workflows passed. The integrated browser suite took 44.3 s on the local Docker stack. It registered units, rejected malformed CSV, uploaded 150,000 rows, opened both sample buttons, restored an annotated three-channel comparison in a fresh context and downloaded a PDF. At 500 Hz the console reported 60 FPS in five successive one-second ignition observations. The live demo, manual grant, pressure abort and Escape path passed. Nginx runs as uid 101 on the isolated console network. All four services passed their health checks.
+
+**Gate 6** · The workspace build, strict type checks, lint, formatting, 150 unit checks, 29 integration tests and 4 Chromium workflows passed. The archive test independently recalculated the 1,200 pressure buckets from the CSV. All four services passed Compose health checks after a production rebuild. The migration process exited successfully and archived frame counts and verdicts survived the restart.
+
+- **AC-016** · The [Docker measurement](benchmarks/README.md) at [89a8c4e](https://github.com/angelporlan/apogee-vv/commit/89a8c4e6fe0f59493c21e99b9fa56e957602971a) paired all 15,000 frames and verified each persisted sequence. Throughput was 6,000.57 readings/s with zero losses or CRC errors. UDP send to broadcast took 47.918 ms at p95 and 50.447 ms at p99. All five browser observations reported 60 FPS. Importing 150,000 rows took 1,705.225 ms. The two-channel envelope returned in 22.666 ms at p95. The third high send preceded the state change by 5.506 ms, command dispatch by 6.028 ms and database confirmation by 9.262 ms.
+- **AC-017** · [GitHub Actions](https://github.com/angelporlan/apogee-vv/actions/workflows/ci.yml) verifies main and the annotated release tag independently. The [release](https://github.com/angelporlan/apogee-vv/releases/tag/v1.0.0) carries the MP4, PDF reports, source captures and checksums. The [changelog](CHANGELOG.md) links the five preceding milestones.
+- **Evidence review** · The [recorded fault investigation](docs/DEMO.md) resolves the annotation to the first failed sample and verifies the trigger sequence. Both PDF reports were rendered and compared with the API. The fault report lists all 11 command IDs once in chronological order. The hidden-spike report preserves the tolerated 16 ms interval. The local and Docker-generated CSV and YAML files have matching SHA-256 digests.
 
 ## Change and recovery policy
 
