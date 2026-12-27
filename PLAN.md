@@ -1,0 +1,25 @@
+# Apogee-VV delivery record
+
+[System specification](docs/specs/platform/spec.md) · [Verification matrix](docs/specs/platform/expectations.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md)
+
+## Sequential release gates
+
+Each gate requires a recursive build, strict TypeScript check, tests, and a healthy Docker Compose deployment of the services present at the milestone. Commits isolate reviewable changes. Annotated tags follow verification. Measured values below come from executed checks.
+
+- [x] **0 · Engineering baseline** — Publish the workspace, architecture, requirements and verification strategy. Confirm PostgreSQL readiness and verify the build tooling.
+- [ ] **1 · v0.1.0-protocol** — AC-001–003. Verify 68-byte wire compatibility, bit errors, idempotent migrations, four seeded assets and two deterministic 150,000-row captures.
+- [ ] **2 · v0.2.0-ingestion** — AC-004–006. Run HIL on a private link. Verify 100 Hz UDP delivery, bounded batching and rollback on invalid CSV.
+- [ ] **3 · v0.3.0-safety-query** — AC-007–010. Exercise transition matrix, token use, abort priority, watchdog, append-only audit, annotation isolation and peak-preserving time queries.
+- [ ] **4 · v0.4.0-vv-engine** — AC-011–012. Verify frozen requirements, five deterministic evaluators, qualification state and a readable PDF with command history.
+- [ ] **5 · v0.5.0-mission-control** — AC-013–015. Operate the live bench, verify ring buffers, replay, annotations, comparison, deep links, UUT registration and import in the integrated stack.
+- [ ] **6 · v1.0.0** — AC-016–017. Run the Docker benchmark, capture the results, publish operator instructions and changelog, verify GitHub Actions and release the tested commit.
+
+## Verification ledger
+
+The repository started with an isolated, private project scaffold. Its history remains on the local `scaffold-initial` branch. Only the new `main` history and Apogee-VV milestones are intended for public distribution.
+
+**Gate 0** · TypeScript 5.9.3 strict checks, build, 2 baseline tests and Biome passed. PostgreSQL 16.16 with TimescaleDB 2.32.3 accepts loopback connections at port 55432. Docker runtime image has Node 22.23.2. The macOS development shell has Node 26.3.0 and pnpm 11.22.0.
+
+## Change and recovery policy
+
+Run migrations before starting dependent services. Retain the data volume across rebuilds. In case of regression, switch the application to a previously verified tag using a compatible schema, or restore a tested backup in a separate database. A live run must be reconciled before another begins. Never replay an ignition command on recovery.
