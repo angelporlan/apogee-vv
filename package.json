@@ -16,7 +16,8 @@
     "format": "biome format --write .",
     "check": "pnpm -r build && pnpm -r typecheck && pnpm -r test && pnpm lint",
     "generate-samples": "tsx scripts/generate-samples.ts",
-    "test:integration": "pnpm generate-samples && pnpm --filter @apogee/telemetry-core test:integration"
+    "test:integration": "pnpm generate-samples && pnpm --filter @apogee/telemetry-core test:integration",
+    "dev:ui": "pnpm --filter @apogee/mission-control dev"
   },
   "devDependencies": {
     "@apogee/protocol": "workspace:*",
@@ -24,6 +25,7 @@
     "@types/node": "22.20.8",
     "tsx": "4.23.16",
     "typescript": "5.9.3",
-    "vitest": "4.1.12"
+    "vitest": "4.1.12",
+    "@playwright/test": "1.64.1"
   }
 }
