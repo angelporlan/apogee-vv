@@ -1,0 +1,90 @@
+name: Verification
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Strict build, unit and TimescaleDB integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      timescaledb:
+        image: timescale/timescaledb:latest-pg16
+        env:
+          POSTGRES_USER: apogee
+          POSTGRES_PASSWORD: apogee-local
+          POSTGRES_DB: apogee
+          TIMESCALEDB_TELEMETRY: "off"
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U apogee -d apogee"
+          --health-interval 2s --health-timeout 4s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install pinned tools and dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          npm install --global --no-audit --no-fund pnpm@11.22.0
+          pnpm install --frozen-lockfile
+      - name: Compile workspace and verify strict TypeScript
+        run: |
+          pnpm -r build
+          pnpm -r typecheck
+      - name: Lint, format and unit tests
+        run: |
+          pnpm lint
+          pnpm exec biome format .
+          pnpm -r test
+      - name: Exercise raw UDP, SQL, CSV, interlocks and qualification
+        run: pnpm test:integration
+
+  console:
+    name: Docker images and browser acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Build and start all production targets
+        run: |
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 180 -d
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/health
+      - name: Prepare the browser runner
+        run: |
+          npm install --global --no-audit --no-fund pnpm@11.22.0
+          pnpm install --frozen-lockfile
+          pnpm --filter @apogee/protocol build
+          pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Operate the simulated stand and inspect recorded evidence
+        run: pnpm test:browser
+      - name: Collect service diagnostics
+        if: failure()
+        run: |
+          docker compose ps --all
+          docker compose logs --no-color --tail=120
