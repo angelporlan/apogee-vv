@@ -11,7 +11,7 @@ Each gate requires a recursive build, strict TypeScript check, tests, and a heal
 - [x] **2 · v0.2.0-ingestion** — AC-004–006. Run HIL on a private link. Verify 100 Hz UDP delivery, bounded batching and rollback on invalid CSV.
 - [x] **3 · v0.3.0-safety-query** — AC-007–010. Exercise transition matrix, token use, abort priority, watchdog, append-only audit, annotation isolation and peak-preserving time queries.
 - [x] **4 · v0.4.0-vv-engine** — AC-011–012. Verify frozen requirements, five deterministic evaluators, qualification state and a readable PDF with command history.
-- [ ] **5 · v0.5.0-mission-control** — AC-013–015. Operate the live bench, verify ring buffers, replay, annotations, comparison, deep links, UUT registration and import in the integrated stack.
+- [x] **5 · v0.5.0-mission-control** — AC-013–015. Operate the live bench, verify ring buffers, replay, annotations, comparison, deep links, UUT registration and import in the integrated stack.
 - [ ] **6 · v1.0.0** — AC-016–017. Run the Docker benchmark, capture the results, publish operator instructions and changelog, verify GitHub Actions and release the tested commit.
 
 ## Verification ledger
@@ -27,6 +27,8 @@ The repository started with an isolated, private project scaffold. Its history r
 **Gate 3** · 113 unit checks and 23 integration tests passed, including every state/command pair, a complete demo, independent manual and automatic aborts, an interrupted run and duplicate-core exclusion. The third high frame triggered abort dispatch within the 20 ms integration bound. The 1,200-bucket query retained 68.4 bar while that bucket averaged below 45 bar. Raw zoom exposed all eight high samples. Docker reported a healthy bench, API and database.
 
 **Gate 4** · 134 unit checks and 26 integration tests passed. The Docker endpoint generated a 4,203-byte A4 report for the 150,000-frame spike capture. Extracted run ID, serial, SHA-256, five requirements, 16 ms exposure and 68.4 bar peak matched JSON. Poppler rendered the report and the multi-page audit test with 36 commands. Live leak and communication faults produced FAIL and PASS_WITH_WARNINGS respectively. A later pass retained quarantine.
+
+**Gate 5** · The strict recursive build, 144 unit checks, 26 integration tests and 4 Chromium workflows passed. The integrated browser suite took 44.3 s on the local Docker stack. It registered units, rejected malformed CSV, uploaded 150,000 rows, opened both sample buttons, restored an annotated three-channel comparison in a fresh context and downloaded a PDF. At 500 Hz the console reported 60 FPS in five successive one-second ignition observations. The live demo, manual grant, pressure abort and Escape path passed. Nginx runs as uid 101 on the isolated console network. All four services passed their health checks.
 
 ## Change and recovery policy
 

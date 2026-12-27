@@ -63,3 +63,19 @@ The qualification worker serializes jobs, reads ordered evidence through a Postg
 ## DEC-014 · Reading the qualification record
 
 Generate A4 evidence on demand with PDFKit. Keep the disposition at issue time on the report. Append the current chronological command journal, including later RESET attempts. The command log uses original UTC issue times. Poppler verifies extracted IDs, accents and pagination across long histories.
+
+## DEC-015 · One display clock, two update rates
+
+The browser owns a single WebSocket. A fixed circular buffer stores microsecond timestamps converted to seconds and all twelve channels as Float64 arrays. Each new batch invalidates one shared chronological view. On wrap, reusable scratch arrays allow all four plots to read contiguous views. The animation loop moves the axis between batches without interpolating samples. Capacity is 30 s at 100 Hz and 6 s at 500 Hz. The time span grows as evidence arrives.
+
+React subscribes to a 10 Hz snapshot for instruments and a separate event stream for decisions. The display reports animation callbacks, accepted samples and a PING/PONG round trip independently. Background tabs can throttle animation callbacks. The transport benchmark measures simulator send to core broadcast separately.
+
+## DEC-016 · Share the measured interval
+
+Use the router's history replacement for view changes. Each coordinate is expressed in the selected axis, with signed milliseconds for ignition alignment. A change of reference preserves the same primary samples. The second run uses its own ignition epoch. If an epoch is absent the comparison selector defaults to run start. Only channels in the protocol are selectable.
+
+At overview scale the legend reads the containing bucket. A pressure peak marker comes from the bucket maximum. Selecting it queries a narrower window and seeks the measured maximum. A red stripe denotes an excursion, even if the total duration passes the requirement. Raw samples and notes remain independent of plot decimation. Digital replay uses the most recent preceding frame and leaves a gap when evidence expires. Only the end of replay includes later reset acknowledgements.
+
+## DEC-017 · Same-origin deployment
+
+A non-root Nginx process serves the Vite build, resolves the core through Docker DNS, forwards WebSocket upgrades and streams requests without staging entire uploads on disk. Browser history routes fall back to the application entry point. The UI can reach only the API network. PostgreSQL and the simulated plant never share a network. Bind published ports to loopback.
