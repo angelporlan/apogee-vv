@@ -126,3 +126,37 @@ export type TelemetryQuery = TimeAxis &
     | { mode: 'raw'; series: Partial<Record<Channel, number[]>> }
     | { mode: 'envelope'; bucketMs: number; series: Partial<Record<Channel, Envelope>> }
   )
+
+export const DEMO_SEQUENCE = [
+  { command: 'PRESSURIZE', after_ms: 2000 },
+  { command: 'ARM', after_ms: 3000 },
+  { command: 'IGNITE', after_ms: 1500 },
+  { command: 'CUTOFF', after_ms: 8000 },
+  { command: 'SAFE', after_ms: 3500 },
+] as const
+export type Rate = 100 | 500
+export interface RunIdentity {
+  run_id: string
+  uut_serial: string
+  firmware_version: string
+  rate: Rate
+}
+export type SimulatorCommand =
+  | ({ type: 'START_RUN' | 'RUN_NOMINAL_DEMO' } & RunIdentity)
+  | { type: 'SET_RATE'; rate: Rate }
+  | { type: 'SET_STATE'; state: State; run_id: string; revision: number }
+  | { type: 'STOP_RUN' | 'CLEAR_FAULTS'; run_id: string }
+  | { type: 'INJECT_FAULT'; fault: Fault; run_id: string }
+
+export interface SimulatorStatus {
+  state: State
+  valves: number
+  sim_timestamp_us: string
+  rate: Rate
+  faults: Fault[]
+  run_id: string | null
+}
+export interface SimulatorAck extends SimulatorStatus {
+  ack: true
+  sequence?: typeof DEMO_SEQUENCE
+}
