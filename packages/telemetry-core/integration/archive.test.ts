@@ -1,5 +1,12 @@
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import type { Annotation, Asset, Run, Sample, TelemetryQuery } from '@apogee/protocol'
+import type {
+  Annotation,
+  Asset,
+  Run,
+  Sample,
+  TelemetryQuery,
+  QualificationReport,
+} from '@apogee/protocol'
 import { buildServer } from '../src/index.js'
 import { testDatabase } from './fixture.js'
 
@@ -159,4 +166,34 @@ it('anchors observations to one run and rejects cross-run access', async () => {
   ).toBe('ACTION_ITEM')
   expect((await core.app.inject({ url: `${url}/${id}`, method: 'DELETE' })).statusCode).toBe(204)
   expect(await get(url)).toEqual([])
+})
+
+it('automatically qualifies imports and re-evaluates against the frozen bytes', async () => {
+  const original = await get<QualificationReport>(`/api/runs/${baseline.id}/vv-report`)
+  expect(original.overall_verdict).toBe('PASS')
+  expect(original.qualification_status).toBe('QUALIFIED')
+  expect(original.spec_sha256).toBe(baseline.spec_sha256)
+  const spike = await get<QualificationReport>(`/api/runs/${run.id}/vv-report`)
+  expect(spike.overall_verdict).toBe('PASS')
+  expect(spike.results[1]).toMatchObject({
+    measured_value: 16,
+    status: 'PASS',
+    violation_windows: [{ peak_value: 68.4 }],
+  })
+  const previous = new Map(core.specs)
+  core.specs.clear()
+  try {
+    const evaluate = () =>
+      core.app.inject({ method: 'POST', url: `/api/runs/${baseline.id}/vv-evaluate` })
+    const [first, second] = await Promise.all([evaluate(), evaluate()])
+    expect(first.json()).toEqual(original)
+    expect(second.json()).toEqual(original)
+  } finally {
+    for (const [id, spec] of previous) core.specs.set(id, spec)
+  }
+  const count = await fixture.db.query(
+    'SELECT count(*)::int AS n FROM vv_reports WHERE run_id=$1',
+    [baseline.id],
+  )
+  expect(count.rows[0].n).toBe(1)
 })

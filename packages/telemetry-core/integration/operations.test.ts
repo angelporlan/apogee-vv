@@ -165,3 +165,56 @@ it('reconciles an orphaned live run without replaying ignition', async () => {
   expect(result.rows[0]).toEqual({ status: 'ABORTED', abort_reason: 'CORE_RESTART' })
   expect(bench.status.run_id).toBeNull()
 })
+
+it('quarantines the unit after a leak and retains the original disposition on later runs', async () => {
+  const create = await core.app.inject({
+    method: 'POST',
+    url: '/api/uuts',
+    payload: { serial_number: 'LEAK-01', part_type: 'ENGINE', revision: 'Rev-D' },
+  })
+  const uut_id = create.json().id
+  const start = await post('/api/runs/demo-nominal', { ...fixture.meta, uut_id })
+  const id = start.json().id
+  await inState('IGNITION', 8500)
+  await delay(800)
+  expect((await post('/api/faults/inject', { fault: 'LOX_LEAK' })).statusCode).toBe(200)
+  await inState('IDLE', 14000)
+  const report = await core.qualification.report(id)
+  expect(report.overall_verdict).toBe('FAIL')
+  expect(report.results[1]?.status).toBe('FAIL')
+  expect(report.results[1]?.violation_windows[0]?.peak_value).toBeLessThan(40)
+  expect(report.qualification_status).toBe('QUARANTINED')
+  const sample = await postSample(uut_id)
+  const result = await core.qualification.report(sample)
+  expect(result.overall_verdict).toBe('PASS')
+  expect(result.qualification_status).toBe('QUARANTINED')
+  const unit = (await core.app.inject({ url: `/api/uuts/${uut_id}` })).json()
+  expect(unit.qualification_status).toBe('QUARANTINED')
+  expect(unit.runs.map((r: { overall_verdict: string }) => r.overall_verdict)).toEqual([
+    'PASS',
+    'FAIL',
+  ])
+})
+async function postSample(uut_id: string) {
+  const result = await core.app.inject({
+    method: 'POST',
+    url: '/api/runs/import-sample/nominal-150k',
+    payload: { uut_id },
+  })
+  expect(result.statusCode).toBe(201)
+  return result.json().id as string
+}
+
+it('records independent drop and CRC counters and REQ-COMMS-01 without corrupting nominal dynamics', async () => {
+  const start = await post('/api/runs/demo-nominal', fixture.meta)
+  const id = start.json().id
+  await inState('IGNITION', 8500)
+  await post('/api/faults/inject', { fault: 'UDP_DROP_15' })
+  await inState('IDLE', 14000)
+  const run = (await core.app.inject({ url: `/api/runs/${id}` })).json()
+  expect(run.packet_loss_count).toBeGreaterThan(50)
+  expect(run.corrupted_packet_count).toBeGreaterThan(0)
+  const report = await core.qualification.report(id)
+  expect(report.results[4]?.status).toBe('FAIL')
+  expect(report.overall_verdict).toBe('PASS_WITH_WARNINGS')
+})

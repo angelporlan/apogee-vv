@@ -46,6 +46,9 @@ importers:
       '@apogee/protocol':
         specifier: workspace:*
         version: link:../protocol
+      '@apogee/vv-engine':
+        specifier: workspace:*
+        version: link:../vv-engine
       '@fastify/cors':
         specifier: 11.4.3
         version: 11.4.3

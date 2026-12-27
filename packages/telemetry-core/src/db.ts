@@ -1,6 +1,6 @@
-import { createHash, randomUUID } from 'node:crypto'
-import { readFile, readdir } from 'node:fs/promises'
-import path from 'node:path'
+import { randomUUID } from 'node:crypto'
+import type { Specification } from '@apogee/vv-engine'
+export { specifications, type Specification } from '@apogee/vv-engine'
 import { Pool, type PoolClient } from 'pg'
 import { z } from 'zod'
 import { CHANNELS } from '@apogee/protocol'
@@ -69,18 +69,6 @@ export const runFields = z.object({
 })
 export type RunFields = z.infer<typeof runFields>
 export type Capture = { id: string; start: number }
-export type Specification = { id: string; sha256: string; yaml: string }
-export async function specifications(directory: string) {
-  const result = new Map<string, Specification>()
-  for (const file of (await readdir(directory)).filter((f) => f.endsWith('.yaml')).sort()) {
-    const id = path.basename(file, '.yaml')
-    const yaml = await readFile(path.join(directory, file), 'utf8')
-    result.set(id, { id, yaml, sha256: createHash('sha256').update(yaml).digest('hex') })
-  }
-  if (!result.size) throw Error('At least one qualification specification is required')
-  return result
-}
-
 export const newCapture = (): Capture => ({ id: randomUUID(), start: Date.now() })
 
 export async function createRun(

@@ -5,6 +5,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig*.json ./
 COPY packages/protocol/package.json packages/protocol/
 COPY packages/hil-simulator/package.json packages/hil-simulator/
 COPY packages/telemetry-core/package.json packages/telemetry-core/
+COPY packages/vv-engine/package.json packages/vv-engine/
 RUN --mount=type=cache,id=apogee-vv-store,target=/pnpm/store \
     pnpm install --frozen-lockfile --store-dir /pnpm/store
 
@@ -30,6 +31,8 @@ COPY scripts/generate-samples.ts scripts/
 RUN pnpm generate-samples
 
 FROM protocol AS core-build
+COPY packages/vv-engine packages/vv-engine
+RUN pnpm --filter @apogee/vv-engine build
 COPY packages/telemetry-core packages/telemetry-core
 RUN --mount=type=cache,id=apogee-vv-store,target=/pnpm/store \
     pnpm --filter @apogee/telemetry-core build && \

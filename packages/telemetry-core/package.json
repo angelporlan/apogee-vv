@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@apogee/protocol": "workspace:*",
+    "@apogee/vv-engine": "workspace:*",
     "@fastify/cors": "11.4.3",
     "@fastify/multipart": "10.1.10",
     "csv-parse": "7.0.3",
@@ -29,9 +30,9 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@apogee/hil-simulator": "workspace:*",
     "@types/pg": "8.23.1",
     "@types/pg-copy-streams": "1.2.5",
-    "@types/ws": "8.18.2",
-    "@apogee/hil-simulator": "workspace:*"
+    "@types/ws": "8.18.2"
   }
 }

@@ -10,6 +10,7 @@ import { importCsv, sample, upload } from './import.js'
 import { TelemetryLink } from './receiver.js'
 import { Broadcast, localOrigin } from './broadcast.js'
 import { registerArchive } from './archive.js'
+import { QualificationWorker, registerQualification } from './qualification.js'
 import { Operations } from './operations.js'
 import { ControlLink } from './control-link.js'
 
@@ -116,6 +117,11 @@ export async function buildServer(options: ServerOptions = {}) {
   for (const [url, intent] of Object.entries(controls)) {
     app.post(url, (req) => operations.dispatch(intent, req.body))
   }
+  const qualification = new QualificationWorker(db, hub)
+  operations.on('finished', (id) => {
+    void qualification.schedule(id)
+  })
+  registerQualification(app, db, qualification)
   registerArchive(app, db)
   app.get('/api/health', async () => {
     await db.query('SELECT 1')
@@ -133,6 +139,7 @@ export async function buildServer(options: ServerOptions = {}) {
   )
   app.post('/api/runs/import-csv', async (req, reply) => {
     const run = await importCsv(db, specs, upload(req))
+    void qualification.schedule(run.id)
     return reply.code(201).send(run)
   })
   app.post<{ Params: { sampleName: string } }>(
@@ -154,12 +161,17 @@ export async function buildServer(options: ServerOptions = {}) {
         ...provided,
       }
       const run = await importCsv(db, specs, sample(samples, req.params.sampleName, metadata))
+      void qualification.schedule(run.id)
       return reply.code(201).send(run)
     },
   )
-  app.addHook('onReady', async () => operations.recover())
+  app.addHook('onReady', async () => {
+    await qualification.initialize(specs)
+    await operations.recover()
+  })
   app.addHook('preClose', async () => {
     await operations.shutdown()
+    await qualification.drain()
     hub.close()
   })
   app.addHook('onClose', async () => {
@@ -167,5 +179,5 @@ export async function buildServer(options: ServerOptions = {}) {
     lease.release(true)
     if (!options.pool) await db.end()
   })
-  return { app, link, hub, udpPort, specs, operations }
+  return { app, link, hub, udpPort, specs, operations, qualification }
 }
