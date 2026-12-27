@@ -14,3 +14,6 @@ playwright-report/
 test-results/
 .local/
 .pnpm-store/
+
+tmp/pdfs/
+output/pdf/

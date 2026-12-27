@@ -45,3 +45,21 @@ Start-relative milliseconds are the durable annotation coordinates. Both request
 ## DEC-011 · Sequence policy
 
 Starting a live capture performs the guarded IDLE to PRE_CHECK transition. The simulator supplies the demo schedule. The core verifies it, evaluates each transition, and obtains a normal single-use grant for scripted ignition. The operator can preempt progression. Abort requests carry no blocking interlocks. A nominal demo or aborted run returns automatically to IDLE after SAFE. Manual completion waits for RESET.
+
+## DEC-012 · Freeze the source before qualification
+
+Store YAML by its byte-level SHA-256 digest at startup. PostgreSQL verifies the digest when accepting a snapshot. Re-evaluation reads the original report or acquisition snapshot, so a changed file with the same name cannot change the run. A second evaluation with unchanged evidence preserves the original issue time and disposition.
+
+The qualification worker serializes jobs, reads ordered evidence through a PostgreSQL cursor in batches of 2,048 and writes the report and unit decision in one transaction. Committed runs lacking a report form the restart queue. A failed evaluation remains retryable. The API acknowledges a CSV commit independently of qualification latency.
+
+## DEC-013 · Evidence semantics
+
+- Use signed milliseconds relative to ignition. Evaluate all-run thermal evidence even before T-0. The rise requirement records the earliest observed crossing. No interpolation is assumed.
+- Integrate each out-of-band sample up to the next observation or one sample period, whichever comes first. Clip to the steady window and the observed cutoff less the specified reserve. Do not extrapolate across signal losses. A missing required window fails with a null measurement.
+- Compute positive pressure rise gradients from adjacent observed samples inside the configured window. Round derivative arithmetic to nine decimal places before the limit comparison. Communication integrity uses the exact combined count divided by valid frames.
+- Preserve disjoint excursion windows even if cumulative exposure remains within tolerance. The peak is the observation farthest outside the band. Margin is the remaining allowance divided by the configured limit, expressed as a percentage. A zero denominator has no defined margin.
+- The five rules determine the test verdict. The unit disposition is a separate, sticky decision. A passing run can therefore coexist with a quarantined unit. No operator control is provided to clear quarantine.
+
+## DEC-014 · Reading the qualification record
+
+Generate A4 evidence on demand with PDFKit. Keep the disposition at issue time on the report. Append the current chronological command journal, including later RESET attempts. The command log uses original UTC issue times. Poppler verifies extracted IDs, accents and pagination across long histories.

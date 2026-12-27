@@ -1,9 +1,17 @@
 import { setImmediate } from 'node:timers/promises'
 import { isDeepStrictEqual } from 'node:util'
-import type { Qualification, QualificationReport, Readings, Run } from '@apogee/protocol'
+import type {
+  Qualification,
+  QualificationReport,
+  Readings,
+  Run,
+  AuditEntry,
+  Asset,
+} from '@apogee/protocol'
 import {
   Evaluation,
   parseSpecification,
+  qualificationPdf,
   qualification,
   type Specification,
 } from '@apogee/vv-engine'
@@ -182,6 +190,28 @@ export class QualificationWorker {
 export function registerQualification(app: FastifyInstance, db: Pool, worker: QualificationWorker) {
   type ByRun = { Params: { id: string } }
   app.get<ByRun>('/api/runs/:id/vv-report', (req) => worker.report(req.params.id))
+  app.get<ByRun>('/api/runs/:id/vv-report.pdf', async (req, reply) => {
+    const run = await getRun(db, req.params.id)
+    const report = await worker.report(run.id)
+    const asset = (
+      await db.query<Asset>(
+        'SELECT serial_number,part_type,revision FROM hardware_assets WHERE id=$1',
+        [run.uut_id],
+      )
+    ).rows[0]
+    if (!asset) throw new ApiError(404, 'Unit under test not found')
+    const audit = (
+      await db.query<AuditEntry>(
+        'SELECT * FROM command_audit_log WHERE run_id=$1 ORDER BY issued_at,id',
+        [run.id],
+      )
+    ).rows
+    const pdf = await qualificationPdf({ run, report, asset, audit })
+    return reply
+      .type('application/pdf')
+      .header('Content-Disposition', `attachment; filename="apogee-vv-${run.id}.pdf"`)
+      .send(pdf)
+  })
   app.post<ByRun>('/api/runs/:id/vv-evaluate', async (req) => {
     const run = await getRun(db, req.params.id)
     if (!run.ended_at) throw new ApiError(409, 'Run has not finished acquisition')

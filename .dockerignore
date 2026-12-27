@@ -12,3 +12,6 @@ test-results
 *.log
 docs
 benchmarks
+
+tmp
+output

@@ -130,6 +130,10 @@ it('executes a full 18-second demo through the same token and interlocks', async
   await inState('IDLE')
   const run = (await fixture.db.query('SELECT * FROM test_runs WHERE id=$1', [id])).rows[0]
   expect(run.status).toBe('COMPLETED')
+  expect((await core.qualification.report(id)).overall_verdict).toBe('PASS')
+  const pdf = await core.app.inject({ url: `/api/runs/${id}/vv-report.pdf` })
+  expect(pdf.headers['content-type']).toContain('application/pdf')
+  expect(pdf.rawPayload.subarray(0, 5).toString()).toBe('%PDF-')
   expect(run.packet_loss_count).toBe(0)
   expect(Number(run.total_frames)).toBeGreaterThanOrEqual(1790)
   const audit = await fixture.db.query(
