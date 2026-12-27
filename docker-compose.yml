@@ -65,6 +65,7 @@ services:
       PGPORT: "5432"
       PGPASSWORD: ${POSTGRES_PASSWORD:-apogee-local}
       SIM_URL: http://hil-simulator:4100
+      SAMPLE_RATE_HZ: ${SAMPLE_RATE_HZ:-100}
     ports:
       - "127.0.0.1:${API_PORT:-4000}:4000"
       - "127.0.0.1:${UDP_PORT:-5500}:5500/udp"

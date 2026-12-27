@@ -9,7 +9,7 @@ Each gate requires a recursive build, strict TypeScript check, tests, and a heal
 - [x] **0 · Engineering baseline** — Publish the workspace, architecture, requirements and verification strategy. Confirm PostgreSQL readiness and verify the build tooling.
 - [x] **1 · v0.1.0-protocol** — AC-001–003. Verify 68-byte wire compatibility, bit errors, idempotent migrations, four seeded assets and two deterministic 150,000-row captures.
 - [x] **2 · v0.2.0-ingestion** — AC-004–006. Run HIL on a private link. Verify 100 Hz UDP delivery, bounded batching and rollback on invalid CSV.
-- [ ] **3 · v0.3.0-safety-query** — AC-007–010. Exercise transition matrix, token use, abort priority, watchdog, append-only audit, annotation isolation and peak-preserving time queries.
+- [x] **3 · v0.3.0-safety-query** — AC-007–010. Exercise transition matrix, token use, abort priority, watchdog, append-only audit, annotation isolation and peak-preserving time queries.
 - [ ] **4 · v0.4.0-vv-engine** — AC-011–012. Verify frozen requirements, five deterministic evaluators, qualification state and a readable PDF with command history.
 - [ ] **5 · v0.5.0-mission-control** — AC-013–015. Operate the live bench, verify ring buffers, replay, annotations, comparison, deep links, UUT registration and import in the integrated stack.
 - [ ] **6 · v1.0.0** — AC-016–017. Run the Docker benchmark, capture the results, publish operator instructions and changelog, verify GitHub Actions and release the tested commit.
@@ -23,6 +23,8 @@ The repository started with an isolated, private project scaffold. Its history r
 **Gate 1** · The independent fixture, all 544 single-bit mutations and 16 tests passed. Reapplying SQL inserted 0 duplicate assets. PostgreSQL reports 6 tables, one telemetry hypertable and 4 baseline serial numbers. Each 15,507,065-byte CSV has 150,000 samples plus its header. The only modified field is chamber pressure at 142350–142364 ms.
 
 **Gate 2** · 34 unit checks and 5 integration tests passed. A 100 Hz datagram test delivered 125 of 125 frames to both WebSocket and TimescaleDB. The multipart test stored 150,000 rows over 299.998 s between first and last samples. A NaN at line 3002, column t_lox left no partial run. All three running services passed Compose health checks.
+
+**Gate 3** · 113 unit checks and 23 integration tests passed, including every state/command pair, a complete demo, independent manual and automatic aborts, an interrupted run and duplicate-core exclusion. The third high frame triggered abort dispatch within the 20 ms integration bound. The 1,200-bucket query retained 68.4 bar while that bucket averaged below 45 bar. Raw zoom exposed all eight high samples. Docker reported a healthy bench, API and database.
 
 ## Change and recovery policy
 

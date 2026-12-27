@@ -41,6 +41,10 @@ afterAll(async () => {
   await fixture?.close()
 })
 
+it('excludes a second core from a live bench namespace', async () => {
+  await expect(buildServer({ pool: fixture.db, udpPort: 0 })).rejects.toThrow('already owns')
+})
+
 it('serializes competing starts, gates ignition and journals a third-frame abort', async () => {
   const starts = await Promise.all([
     post('/api/runs/start-live', fixture.meta),

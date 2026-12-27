@@ -38,7 +38,9 @@ const startBody = actor.extend({
   bench_id: label.default('HIL-SIM-01'),
   firmware_version: label.default('ecu-v2.4.1'),
   spec_id: label.default('hotfire-nominal-v1'),
-  sample_rate_hz: z.union([z.literal(100), z.literal(500)]).default(100),
+  sample_rate_hz: z
+    .union([z.literal(100), z.literal(500)])
+    .default(process.env.SAMPLE_RATE_HZ === '500' ? 500 : 100),
 })
 type Session = Capture & {
   demo: boolean
@@ -102,6 +104,14 @@ export class Operations extends EventEmitter<{ finished: [string] }> {
   observe(sample: Observation) {
     const reason = this.protection.observe(this.current, sample)
     if (reason) this.automatic(reason, sample)
+    if (!this.session && this.current === 'ABORTED' && sample.frame.fsm_state === 0)
+      this.change('COOLDOWN')
+    if (
+      !this.session &&
+      this.current === 'COOLDOWN' &&
+      this.protection.interlocks('COOLDOWN', sample.receivedUs).every((check) => check.ok)
+    )
+      this.change('SAFE')
   }
   private alert(message: string) {
     this.hub.publish({ type: 'ALERT', run_id: this.session?.id ?? null, message })

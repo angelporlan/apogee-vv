@@ -31,3 +31,17 @@ Direct COPY is the default when metadata arrives first. Stage file-first multipa
 ## DEC-008 · Specification identity at acquisition
 
 The default YAML is versioned alongside ingestion so the run has a real SHA-256 digest from its first write. The evaluator owns semantic validation and report generation. A different digest must never silently replace the acquisition reference.
+
+## DEC-009 · Command ownership and recovery
+
+Hold an advisory lock per database and schema for one core lifetime. Reserve the bench before the first asynchronous start operation. The simulator accepts increasing state revisions for the active run. An abort increments the revision, clears pending timers and invalidates the grant before waiting for a response. On startup, reconcile any unfinished live run as aborted. Never resume its script.
+
+Each command produces a final append-only audit row. The database refuses UPDATE, DELETE and TRUNCATE on the audit table. Tokens exist only in process memory. A power failure before acknowledgement can still interrupt an uncommitted attempt. A database administrator can change triggers. This local demonstrator does not provide tamper-proof storage.
+
+## DEC-010 · Query and replay coordinates
+
+Start-relative milliseconds are the durable annotation coordinates. Both request bounds and returned samples use the selected display reference. Anchor SQL buckets to the requested lower limit. Preserve the number of source frames in sampleCount and expose bucket count through timestampsMs.length. Fetch digital replay evidence in windows of up to 10 seconds on a separate route. UUT exposure integrates elapsed time from ignition to first observed cooldown, safe or abort frame and falls back to run end when no cutoff was recorded.
+
+## DEC-011 · Sequence policy
+
+Starting a live capture performs the guarded IDLE to PRE_CHECK transition. The simulator supplies the demo schedule. The core verifies it, evaluates each transition, and obtains a normal single-use grant for scripted ignition. The operator can preempt progression. Abort requests carry no blocking interlocks. A nominal demo or aborted run returns automatically to IDLE after SAFE. Manual completion waits for RESET.

@@ -31,6 +31,16 @@ export async function buildServer(options: ServerOptions = {}) {
   const specs = await specifications(path.join(root, 'specs'))
   const samples = path.join(root, 'scripts/samples')
   await db.query('SELECT id FROM test_runs LIMIT 0')
+  // A second core must not reconcile a live writer's run as an orphan.
+  const lease = await db.connect()
+  const lock = await lease.query<{ held: boolean }>(
+    "SELECT pg_try_advisory_lock(hashtext(current_database()),hashtext(current_schema()||'.apogee')) AS held",
+  )
+  if (!lock.rows[0]?.held) {
+    lease.release()
+    if (!options.pool) await db.end()
+    throw Error('A telemetry core already owns this bench')
+  }
   await app.register(fastifyCors, {
     origin: (origin, cb) => cb(null, localOrigin(origin)),
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
@@ -87,6 +97,10 @@ export async function buildServer(options: ServerOptions = {}) {
     options.simUrl ?? process.env.SIM_URL ?? 'http://127.0.0.1:4100',
   )
   const operations: Operations = new Operations(db, link, hub, simulator, specs)
+  lease.on('error', (error) => {
+    operations.acquisitionFailure(error)
+    void app.close()
+  })
   const udpPort = await link.listen(
     options.udpPort ?? Number(process.env.UDP_PORT ?? 5500),
     options.udpHost,
@@ -124,7 +138,22 @@ export async function buildServer(options: ServerOptions = {}) {
   app.post<{ Params: { sampleName: string } }>(
     '/api/runs/import-sample/:sampleName',
     async (req, reply) => {
-      const run = await importCsv(db, specs, sample(samples, req.params.sampleName, req.body))
+      const provided = z.record(z.string(), z.unknown()).parse(req.body ?? {})
+      const baseline =
+        provided.uut_id ??
+        (await db.query("SELECT id FROM hardware_assets WHERE serial_number='TEPREL-C-SN004'"))
+          .rows[0]?.id
+      const metadata = {
+        name:
+          req.params.sampleName === 'nominal-150k'
+            ? 'Nominal hot-fire · 500 Hz'
+            : 'Hidden spike · 500 Hz',
+        uut_id: baseline,
+        firmware_version: 'ecu-v2.4.1',
+        bench_id: 'HIL-SIM-01',
+        ...provided,
+      }
+      const run = await importCsv(db, specs, sample(samples, req.params.sampleName, metadata))
       return reply.code(201).send(run)
     },
   )
@@ -135,6 +164,7 @@ export async function buildServer(options: ServerOptions = {}) {
   })
   app.addHook('onClose', async () => {
     await link.close()
+    lease.release(true)
     if (!options.pool) await db.end()
   })
   return { app, link, hub, udpPort, specs, operations }
