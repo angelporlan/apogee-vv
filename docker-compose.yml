@@ -36,7 +36,29 @@ services:
     volumes:
       - ./db/migrations:/migrations:ro
     networks: [storage]
+  hil-simulator:
+    build:
+      context: .
+      target: simulator
+    environment:
+      UDP_TARGET_HOST: telemetry-core
+      UDP_TARGET_PORT: "5500"
+      SAMPLE_RATE_HZ: ${SAMPLE_RATE_HZ:-100}
+    networks: [bench]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4100/sim/health').then(r=>process.exit(r.ok?0:1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 networks:
+  bench:
+    internal: true
   storage: {}
 volumes:
   telemetry-data:

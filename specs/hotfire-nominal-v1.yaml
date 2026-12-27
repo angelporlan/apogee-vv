@@ -1,0 +1,39 @@
+spec_id: hotfire-nominal-v1
+description: Synthetic liquid propulsion stand acceptance criteria
+requirements:
+  - id: REQ-PROP-01
+    title: Chamber pressure rise time
+    type: rise_time
+    severity: CRITICAL
+    channel: p_chamber
+    window: { from_ms: 0, to_ms: 1500 }
+    target_value: 40
+    max_duration_ms: 800
+  - id: REQ-PROP-02
+    title: Steady chamber pressure
+    type: steady_state_band
+    severity: CRITICAL
+    channel: p_chamber
+    window: { from_ms: 1500, to_ms: 7500 }
+    before_meco_ms: 500
+    min: 41
+    max: 45
+    max_violation_ms: 50
+  - id: REQ-THERM-01
+    title: Nozzle temperature ceiling
+    type: max_threshold
+    severity: CRITICAL
+    channel: t_nozzle
+    limit: 1050
+  - id: REQ-DYN-01
+    title: Chamber pressure rise gradient
+    type: max_rate_of_change
+    severity: WARNING
+    channel: p_chamber
+    window: { from_ms: 0, to_ms: 1000 }
+    max_delta_per_sec: 140
+  - id: REQ-COMMS-01
+    title: Telemetry loss and corruption ratio
+    type: packet_loss_ratio
+    severity: WARNING
+    max_ratio: 0.005

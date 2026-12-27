@@ -1,0 +1,36 @@
+{
+  "name": "@apogee/telemetry-core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run test",
+    "start": "node dist/main.js",
+    "dev": "tsx watch src/main.ts"
+  },
+  "dependencies": {
+    "@apogee/protocol": "workspace:*",
+    "@fastify/cors": "11.4.3",
+    "@fastify/multipart": "10.1.10",
+    "csv-parse": "7.0.3",
+    "fastify": "5.12.10",
+    "pg": "8.23.1",
+    "pg-copy-streams": "7.0.0",
+    "ws": "8.23.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "@types/pg-copy-streams": "1.2.5",
+    "@types/ws": "8.18.2",
+    "@apogee/hil-simulator": "workspace:*"
+  }
+}
