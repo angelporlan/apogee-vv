@@ -6,6 +6,8 @@ import 'uplot/dist/uPlot.min.css'
 import './styles/base.css'
 import './styles/live.css'
 import './styles/history.css'
+import './styles/assets.css'
+import { Assets } from './assets/Assets'
 import { Blank, Dialog, Feedback, Operator, useNotice, useOperator } from './components'
 import { Runs } from './Runs'
 import { PostMortem } from './analysis/PostMortem'
@@ -173,6 +175,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Live />} />
           <Route path="/runs" element={<Runs />} />
+          <Route path="/uuts" element={<Assets />} />
           <Route path="/runs/:runId" element={<PostMortem />} />
           <Route
             path="*"
