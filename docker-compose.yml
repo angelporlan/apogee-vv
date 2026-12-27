@@ -1,0 +1,23 @@
+name: apogee-vv
+services:
+  db:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      POSTGRES_DB: apogee
+      POSTGRES_USER: apogee
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-apogee-local}
+      TIMESCALEDB_TELEMETRY: "off"
+    ports:
+      - "127.0.0.1:${DB_PORT:-55432}:5432"
+    volumes:
+      - telemetry-data:/var/lib/postgresql/data
+    networks: [storage]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U apogee -d apogee"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+networks:
+  storage: {}
+volumes:
+  telemetry-data:

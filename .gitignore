@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.turbo/
+.vite/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+scripts/samples/
+playwright-report/
+test-results/
+.local/
+.pnpm-store/

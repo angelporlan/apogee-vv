@@ -1,0 +1,26 @@
+{
+  "name": "apogee-vv",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Synthetic test stand telemetry and automated verification",
+  "type": "module",
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run scripts",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "check": "pnpm -r build && pnpm -r typecheck && pnpm -r test && pnpm lint"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "22.20.8",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+**/.vite
+scripts/samples
+coverage
+playwright-report
+test-results
+.env*
+.local
+*.log
+docs
+benchmarks
